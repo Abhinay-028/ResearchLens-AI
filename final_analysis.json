@@ -1,0 +1,648 @@
+{
+    "analysis_mode": "gemini",
+    "model_used": "gemini-3.1-flash-lite",
+    "warning": "",
+    "papers_analyzed": 3,
+    "paper_ids": [
+        "P1",
+        "P2",
+        "P3"
+    ],
+    "similarity_matrix": [
+        [
+            1.0,
+            0.7360000014305115,
+            0.5770000219345093
+        ],
+        [
+            0.7360000014305115,
+            1.0,
+            0.5320000052452087
+        ],
+        [
+            0.5770000219345093,
+            0.5320000052452087,
+            1.0
+        ]
+    ],
+    "comparison": [
+        {
+            "paper_id": "P1",
+            "title": "Plant Disease Detection Using CNN",
+            "abstract": "A deep learning approach for detecting plant diseases.",
+            "methodology": "CNN",
+            "dataset": "PlantVillage",
+            "results": "95% accuracy",
+            "conclusion": "Not reported",
+            "limitations": [
+                "No field testing",
+                "No mobile deployment"
+            ]
+        },
+        {
+            "paper_id": "P2",
+            "title": "Mobile Plant Disease Classification",
+            "abstract": "A lightweight neural network for identifying plant diseases on mobile devices.",
+            "methodology": "MobileNet",
+            "dataset": "PlantVillage",
+            "results": "91% accuracy",
+            "conclusion": "Not reported",
+            "limitations": [
+                "Lack of real-world farm evaluation"
+            ]
+        },
+        {
+            "paper_id": "P3",
+            "title": "Real World Crop Disease Detection",
+            "abstract": "Machine learning for identifying crop infections under real farming conditions.",
+            "methodology": "ResNet",
+            "dataset": "Custom farm dataset",
+            "results": "94% accuracy",
+            "conclusion": "Not reported",
+            "limitations": [
+                "Absence of mobile application support"
+            ]
+        }
+    ],
+    "evidence": {
+        "E1": {
+            "paper_id": "P1",
+            "field": "title",
+            "section": "title",
+            "page": null,
+            "text": "Plant Disease Detection Using CNN",
+            "source_type": "extracted_summary"
+        },
+        "E2": {
+            "paper_id": "P1",
+            "field": "abstract",
+            "section": "abstract",
+            "page": null,
+            "text": "A deep learning approach for detecting plant diseases.",
+            "source_type": "extracted_summary"
+        },
+        "E3": {
+            "paper_id": "P1",
+            "field": "methodology",
+            "section": "methodology",
+            "page": null,
+            "text": "CNN",
+            "source_type": "extracted_summary"
+        },
+        "E4": {
+            "paper_id": "P1",
+            "field": "dataset",
+            "section": "dataset",
+            "page": null,
+            "text": "PlantVillage",
+            "source_type": "extracted_summary"
+        },
+        "E5": {
+            "paper_id": "P1",
+            "field": "results",
+            "section": "results",
+            "page": null,
+            "text": "95% accuracy",
+            "source_type": "extracted_summary"
+        },
+        "E6": {
+            "paper_id": "P1",
+            "field": "limitations",
+            "section": "limitations",
+            "page": null,
+            "text": "No field testing",
+            "source_type": "extracted_summary"
+        },
+        "E7": {
+            "paper_id": "P1",
+            "field": "limitations",
+            "section": "limitations",
+            "page": null,
+            "text": "No mobile deployment",
+            "source_type": "extracted_summary"
+        },
+        "E8": {
+            "paper_id": "P2",
+            "field": "title",
+            "section": "title",
+            "page": null,
+            "text": "Mobile Plant Disease Classification",
+            "source_type": "extracted_summary"
+        },
+        "E9": {
+            "paper_id": "P2",
+            "field": "abstract",
+            "section": "abstract",
+            "page": null,
+            "text": "A lightweight neural network for identifying plant diseases on mobile devices.",
+            "source_type": "extracted_summary"
+        },
+        "E10": {
+            "paper_id": "P2",
+            "field": "methodology",
+            "section": "methodology",
+            "page": null,
+            "text": "MobileNet",
+            "source_type": "extracted_summary"
+        },
+        "E11": {
+            "paper_id": "P2",
+            "field": "dataset",
+            "section": "dataset",
+            "page": null,
+            "text": "PlantVillage",
+            "source_type": "extracted_summary"
+        },
+        "E12": {
+            "paper_id": "P2",
+            "field": "results",
+            "section": "results",
+            "page": null,
+            "text": "91% accuracy",
+            "source_type": "extracted_summary"
+        },
+        "E13": {
+            "paper_id": "P2",
+            "field": "limitations",
+            "section": "limitations",
+            "page": null,
+            "text": "Lack of real-world farm evaluation",
+            "source_type": "extracted_summary"
+        },
+        "E14": {
+            "paper_id": "P3",
+            "field": "title",
+            "section": "title",
+            "page": null,
+            "text": "Real World Crop Disease Detection",
+            "source_type": "extracted_summary"
+        },
+        "E15": {
+            "paper_id": "P3",
+            "field": "abstract",
+            "section": "abstract",
+            "page": null,
+            "text": "Machine learning for identifying crop infections under real farming conditions.",
+            "source_type": "extracted_summary"
+        },
+        "E16": {
+            "paper_id": "P3",
+            "field": "methodology",
+            "section": "methodology",
+            "page": null,
+            "text": "ResNet",
+            "source_type": "extracted_summary"
+        },
+        "E17": {
+            "paper_id": "P3",
+            "field": "dataset",
+            "section": "dataset",
+            "page": null,
+            "text": "Custom farm dataset",
+            "source_type": "extracted_summary"
+        },
+        "E18": {
+            "paper_id": "P3",
+            "field": "results",
+            "section": "results",
+            "page": null,
+            "text": "94% accuracy",
+            "source_type": "extracted_summary"
+        },
+        "E19": {
+            "paper_id": "P3",
+            "field": "limitations",
+            "section": "limitations",
+            "page": null,
+            "text": "Absence of mobile application support",
+            "source_type": "extracted_summary"
+        }
+    },
+    "similarities": [
+        {
+            "text": "All studies utilize deep learning/machine learning models to detect or classify plant diseases.",
+            "evidence_ids": [
+                "E2",
+                "E9",
+                "E15"
+            ],
+            "evidence": [
+                {
+                    "paper_id": "P1",
+                    "field": "abstract",
+                    "section": "abstract",
+                    "page": null,
+                    "text": "A deep learning approach for detecting plant diseases.",
+                    "source_type": "extracted_summary"
+                },
+                {
+                    "paper_id": "P2",
+                    "field": "abstract",
+                    "section": "abstract",
+                    "page": null,
+                    "text": "A lightweight neural network for identifying plant diseases on mobile devices.",
+                    "source_type": "extracted_summary"
+                },
+                {
+                    "paper_id": "P3",
+                    "field": "abstract",
+                    "section": "abstract",
+                    "page": null,
+                    "text": "Machine learning for identifying crop infections under real farming conditions.",
+                    "source_type": "extracted_summary"
+                }
+            ]
+        },
+        {
+            "text": "P1 and P2 utilize the PlantVillage dataset for model development.",
+            "evidence_ids": [
+                "E4",
+                "E11"
+            ],
+            "evidence": [
+                {
+                    "paper_id": "P1",
+                    "field": "dataset",
+                    "section": "dataset",
+                    "page": null,
+                    "text": "PlantVillage",
+                    "source_type": "extracted_summary"
+                },
+                {
+                    "paper_id": "P2",
+                    "field": "dataset",
+                    "section": "dataset",
+                    "page": null,
+                    "text": "PlantVillage",
+                    "source_type": "extracted_summary"
+                }
+            ]
+        }
+    ],
+    "differences": [
+        {
+            "text": "Methodological approaches differ across studies, utilizing distinct architectures including CNN, MobileNet, and ResNet.",
+            "evidence_ids": [
+                "E3",
+                "E10",
+                "E16"
+            ],
+            "evidence": [
+                {
+                    "paper_id": "P1",
+                    "field": "methodology",
+                    "section": "methodology",
+                    "page": null,
+                    "text": "CNN",
+                    "source_type": "extracted_summary"
+                },
+                {
+                    "paper_id": "P2",
+                    "field": "methodology",
+                    "section": "methodology",
+                    "page": null,
+                    "text": "MobileNet",
+                    "source_type": "extracted_summary"
+                },
+                {
+                    "paper_id": "P3",
+                    "field": "methodology",
+                    "section": "methodology",
+                    "page": null,
+                    "text": "ResNet",
+                    "source_type": "extracted_summary"
+                }
+            ]
+        },
+        {
+            "text": "P3 utilizes a custom farm dataset, whereas P1 and P2 utilize the PlantVillage dataset.",
+            "evidence_ids": [
+                "E4",
+                "E11",
+                "E17"
+            ],
+            "evidence": [
+                {
+                    "paper_id": "P1",
+                    "field": "dataset",
+                    "section": "dataset",
+                    "page": null,
+                    "text": "PlantVillage",
+                    "source_type": "extracted_summary"
+                },
+                {
+                    "paper_id": "P2",
+                    "field": "dataset",
+                    "section": "dataset",
+                    "page": null,
+                    "text": "PlantVillage",
+                    "source_type": "extracted_summary"
+                },
+                {
+                    "paper_id": "P3",
+                    "field": "dataset",
+                    "section": "dataset",
+                    "page": null,
+                    "text": "Custom farm dataset",
+                    "source_type": "extracted_summary"
+                }
+            ]
+        }
+    ],
+    "gaps": [
+        {
+            "title": "Combined mobile deployment and real-world farm evaluation",
+            "explanation": "Existing research addresses either mobile deployment (P2) or real-world farm conditions (P3), but does not combine both in a single evaluation framework.",
+            "research_question": "How can lightweight models be optimized for high performance and reliability under uncontrolled, real-world farm environmental conditions on mobile hardware?",
+            "evidence_ids": [
+                "E7",
+                "E13",
+                "E19"
+            ],
+            "evidence": [
+                {
+                    "paper_id": "P1",
+                    "field": "limitations",
+                    "section": "limitations",
+                    "page": null,
+                    "text": "No mobile deployment",
+                    "source_type": "extracted_summary"
+                },
+                {
+                    "paper_id": "P2",
+                    "field": "limitations",
+                    "section": "limitations",
+                    "page": null,
+                    "text": "Lack of real-world farm evaluation",
+                    "source_type": "extracted_summary"
+                },
+                {
+                    "paper_id": "P3",
+                    "field": "limitations",
+                    "section": "limitations",
+                    "page": null,
+                    "text": "Absence of mobile application support",
+                    "source_type": "extracted_summary"
+                }
+            ],
+            "supporting_papers": [
+                "P1",
+                "P2",
+                "P3"
+            ],
+            "papers_analyzed": 3,
+            "collection_limitations": "Based only on the supplied papers. Other relevant research may not be included.",
+            "disclaimer": "Potential research gap, not a scientifically validated discovery."
+        }
+    ],
+    "aspects": [
+        {
+            "aspect": "PlantDiseaseDetectionMethodology",
+            "coverage": [
+                {
+                    "paper_id": "P1",
+                    "status": "reported",
+                    "reason": "Uses CNN architecture.",
+                    "evidence": [
+                        {
+                            "paper_id": "P1",
+                            "field": "methodology",
+                            "section": "methodology",
+                            "page": null,
+                            "text": "CNN",
+                            "source_type": "extracted_summary"
+                        }
+                    ]
+                },
+                {
+                    "paper_id": "P2",
+                    "status": "reported",
+                    "reason": "Uses MobileNet architecture.",
+                    "evidence": [
+                        {
+                            "paper_id": "P2",
+                            "field": "methodology",
+                            "section": "methodology",
+                            "page": null,
+                            "text": "MobileNet",
+                            "source_type": "extracted_summary"
+                        }
+                    ]
+                },
+                {
+                    "paper_id": "P3",
+                    "status": "reported",
+                    "reason": "Uses ResNet architecture.",
+                    "evidence": [
+                        {
+                            "paper_id": "P3",
+                            "field": "methodology",
+                            "section": "methodology",
+                            "page": null,
+                            "text": "ResNet",
+                            "source_type": "extracted_summary"
+                        }
+                    ]
+                }
+            ],
+            "reported_count": 3,
+            "not_addressed_count": 0,
+            "unclear_count": 0,
+            "papers_analyzed": 3,
+            "collection_limitations": "Coverage is limited to supplied papers."
+        },
+        {
+            "aspect": "FieldTestingPerformance",
+            "coverage": [
+                {
+                    "paper_id": "P1",
+                    "status": "not_addressed",
+                    "reason": "Explicitly notes no field testing.",
+                    "evidence": [
+                        {
+                            "paper_id": "P1",
+                            "field": "limitations",
+                            "section": "limitations",
+                            "page": null,
+                            "text": "No field testing",
+                            "source_type": "extracted_summary"
+                        }
+                    ]
+                },
+                {
+                    "paper_id": "P2",
+                    "status": "not_addressed",
+                    "reason": "Explicitly notes lack of real-world farm evaluation.",
+                    "evidence": [
+                        {
+                            "paper_id": "P2",
+                            "field": "limitations",
+                            "section": "limitations",
+                            "page": null,
+                            "text": "Lack of real-world farm evaluation",
+                            "source_type": "extracted_summary"
+                        }
+                    ]
+                },
+                {
+                    "paper_id": "P3",
+                    "status": "reported",
+                    "reason": "Focuses on identification under real farming conditions.",
+                    "evidence": [
+                        {
+                            "paper_id": "P3",
+                            "field": "abstract",
+                            "section": "abstract",
+                            "page": null,
+                            "text": "Machine learning for identifying crop infections under real farming conditions.",
+                            "source_type": "extracted_summary"
+                        }
+                    ]
+                }
+            ],
+            "reported_count": 1,
+            "not_addressed_count": 2,
+            "unclear_count": 0,
+            "papers_analyzed": 3,
+            "collection_limitations": "Coverage is limited to supplied papers."
+        },
+        {
+            "aspect": "MobileDeploymentSupport",
+            "coverage": [
+                {
+                    "paper_id": "P1",
+                    "status": "not_addressed",
+                    "reason": "Explicitly notes no mobile deployment.",
+                    "evidence": [
+                        {
+                            "paper_id": "P1",
+                            "field": "limitations",
+                            "section": "limitations",
+                            "page": null,
+                            "text": "No mobile deployment",
+                            "source_type": "extracted_summary"
+                        }
+                    ]
+                },
+                {
+                    "paper_id": "P2",
+                    "status": "reported",
+                    "reason": "Design target is mobile devices.",
+                    "evidence": [
+                        {
+                            "paper_id": "P2",
+                            "field": "abstract",
+                            "section": "abstract",
+                            "page": null,
+                            "text": "A lightweight neural network for identifying plant diseases on mobile devices.",
+                            "source_type": "extracted_summary"
+                        }
+                    ]
+                },
+                {
+                    "paper_id": "P3",
+                    "status": "not_addressed",
+                    "reason": "Explicitly notes absence of mobile support.",
+                    "evidence": [
+                        {
+                            "paper_id": "P3",
+                            "field": "limitations",
+                            "section": "limitations",
+                            "page": null,
+                            "text": "Absence of mobile application support",
+                            "source_type": "extracted_summary"
+                        }
+                    ]
+                }
+            ],
+            "reported_count": 1,
+            "not_addressed_count": 2,
+            "unclear_count": 0,
+            "papers_analyzed": 3,
+            "collection_limitations": "Coverage is limited to supplied papers."
+        },
+        {
+            "aspect": "UseOfPlantVillageDataset",
+            "coverage": [
+                {
+                    "paper_id": "P1",
+                    "status": "reported",
+                    "reason": "Uses PlantVillage dataset.",
+                    "evidence": [
+                        {
+                            "paper_id": "P1",
+                            "field": "dataset",
+                            "section": "dataset",
+                            "page": null,
+                            "text": "PlantVillage",
+                            "source_type": "extracted_summary"
+                        }
+                    ]
+                },
+                {
+                    "paper_id": "P2",
+                    "status": "reported",
+                    "reason": "Uses PlantVillage dataset.",
+                    "evidence": [
+                        {
+                            "paper_id": "P2",
+                            "field": "dataset",
+                            "section": "dataset",
+                            "page": null,
+                            "text": "PlantVillage",
+                            "source_type": "extracted_summary"
+                        }
+                    ]
+                },
+                {
+                    "paper_id": "P3",
+                    "status": "not_addressed",
+                    "reason": "Uses custom farm dataset.",
+                    "evidence": [
+                        {
+                            "paper_id": "P3",
+                            "field": "dataset",
+                            "section": "dataset",
+                            "page": null,
+                            "text": "Custom farm dataset",
+                            "source_type": "extracted_summary"
+                        }
+                    ]
+                }
+            ],
+            "reported_count": 2,
+            "not_addressed_count": 1,
+            "unclear_count": 0,
+            "papers_analyzed": 3,
+            "collection_limitations": "Coverage is limited to supplied papers."
+        },
+        {
+            "aspect": "ResearchConclusionAvailability",
+            "coverage": [
+                {
+                    "paper_id": "P1",
+                    "status": "unclear",
+                    "reason": "Insufficient valid evidence.",
+                    "evidence": []
+                },
+                {
+                    "paper_id": "P2",
+                    "status": "unclear",
+                    "reason": "Insufficient valid evidence.",
+                    "evidence": []
+                },
+                {
+                    "paper_id": "P3",
+                    "status": "unclear",
+                    "reason": "Insufficient valid evidence.",
+                    "evidence": []
+                }
+            ],
+            "reported_count": 0,
+            "not_addressed_count": 0,
+            "unclear_count": 3,
+            "papers_analyzed": 3,
+            "collection_limitations": "Coverage is limited to supplied papers."
+        }
+    ]
+}

@@ -1,0 +1,50 @@
+{
+    "similarities": [
+        "Focus on plant and crop disease detection using machine learning and deep learning methodologies.",
+        "Utilization of the PlantVillage dataset by multiple studies."
+    ],
+    "differences": [
+        "Use of different neural network architectures such as CNN, MobileNet, and ResNet.",
+        "Utilization of different datasets, including PlantVillage and a custom farm dataset.",
+        "Varying focus on mobile deployment versus real-world farm evaluation."
+    ],
+    "gaps": [
+        {
+            "title": "Lack of Combined Field Testing and Mobile Deployment",
+            "explanation": "Existing research either focuses on controlled dataset evaluation without field testing or mobile deployment, or lacks mobile application support when evaluated in real farming conditions.",
+            "evidence_ids": [
+                "E1",
+                "E2",
+                "E3",
+                "E4"
+            ],
+            "research_question": "How can lightweight neural network architectures be successfully deployed in mobile applications and evaluated under real-world farm conditions simultaneously?",
+            "evidence": [
+                {
+                    "paper_id": "P1",
+                    "text": "No field testing"
+                },
+                {
+                    "paper_id": "P1",
+                    "text": "No mobile deployment"
+                },
+                {
+                    "paper_id": "P2",
+                    "text": "Lack of real-world farm evaluation"
+                },
+                {
+                    "paper_id": "P3",
+                    "text": "Absence of mobile application support"
+                }
+            ],
+            "supporting_papers": [
+                "P1",
+                "P2",
+                "P3"
+            ],
+            "papers_analyzed": 3,
+            "collection_limitations": "Small collection of supplied papers. Other relevant studies may not be included.",
+            "disclaimer": "Potential research gap, not a scientifically validated discovery."
+        }
+    ]
+}

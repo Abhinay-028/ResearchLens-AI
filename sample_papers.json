@@ -1,0 +1,29 @@
+[
+  {
+    "paper_id": "P1",
+    "title": "Plant Disease Detection Using CNN",
+    "abstract": "A deep learning approach for detecting plant diseases.",
+    "methodology": "CNN",
+    "dataset": "PlantVillage",
+    "results": "95% accuracy",
+    "limitations": ["No field testing", "No mobile deployment"]
+  },
+  {
+    "paper_id": "P2",
+    "title": "Mobile Plant Disease Classification",
+    "abstract": "A lightweight neural network for identifying plant diseases on mobile devices.",
+    "methodology": "MobileNet",
+    "dataset": "PlantVillage",
+    "results": "91% accuracy",
+    "limitations": ["Lack of real-world farm evaluation"]
+  },
+  {
+    "paper_id": "P3",
+    "title": "Real World Crop Disease Detection",
+    "abstract": "Machine learning for identifying crop infections under real farming conditions.",
+    "methodology": "ResNet",
+    "dataset": "Custom farm dataset",
+    "results": "94% accuracy",
+    "limitations": ["Absence of mobile application support"]
+  }
+]

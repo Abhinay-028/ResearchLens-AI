@@ -1,0 +1,221 @@
+{
+    "aspects": [
+        {
+            "aspect": "CNN Methodology",
+            "coverage": [
+                {
+                    "paper_id": "P1",
+                    "status": "reported",
+                    "reason": "Paper P1 explicitly uses CNN methodology.",
+                    "evidence": [
+                        {
+                            "paper_id": "P1",
+                            "section": "methodology",
+                            "text": "CNN"
+                        }
+                    ]
+                },
+                {
+                    "paper_id": "P2",
+                    "status": "unclear",
+                    "reason": "There is insufficient evidence regarding CNN methodology in P2.",
+                    "evidence": []
+                },
+                {
+                    "paper_id": "P3",
+                    "status": "unclear",
+                    "reason": "There is insufficient evidence regarding CNN methodology in P3.",
+                    "evidence": []
+                }
+            ],
+            "reported_count": 1,
+            "not_addressed_count": 0,
+            "unclear_count": 2,
+            "papers_analyzed": 3,
+            "collection_limitations": "Based only on supplied research papers. Other relevant studies may not be included."
+        },
+        {
+            "aspect": "PlantVillage Dataset Evaluation",
+            "coverage": [
+                {
+                    "paper_id": "P1",
+                    "status": "reported",
+                    "reason": "Paper P1 evaluates using the PlantVillage dataset.",
+                    "evidence": [
+                        {
+                            "paper_id": "P1",
+                            "section": "dataset",
+                            "text": "PlantVillage"
+                        }
+                    ]
+                },
+                {
+                    "paper_id": "P2",
+                    "status": "reported",
+                    "reason": "Paper P2 evaluates using the PlantVillage dataset.",
+                    "evidence": [
+                        {
+                            "paper_id": "P2",
+                            "section": "dataset",
+                            "text": "PlantVillage"
+                        }
+                    ]
+                },
+                {
+                    "paper_id": "P3",
+                    "status": "unclear",
+                    "reason": "There is insufficient evidence regarding the use of the PlantVillage dataset in P3.",
+                    "evidence": []
+                }
+            ],
+            "reported_count": 2,
+            "not_addressed_count": 0,
+            "unclear_count": 1,
+            "papers_analyzed": 3,
+            "collection_limitations": "Based only on supplied research papers. Other relevant studies may not be included."
+        },
+        {
+            "aspect": "Mobile Deployment",
+            "coverage": [
+                {
+                    "paper_id": "P1",
+                    "status": "not_addressed",
+                    "reason": "Evidence explicitly states no mobile deployment was performed.",
+                    "evidence": [
+                        {
+                            "paper_id": "P1",
+                            "section": "limitations",
+                            "text": "No mobile deployment"
+                        }
+                    ]
+                },
+                {
+                    "paper_id": "P2",
+                    "status": "reported",
+                    "reason": "Evidence indicates identifying plant diseases on mobile devices.",
+                    "evidence": [
+                        {
+                            "paper_id": "P2",
+                            "section": "abstract",
+                            "text": "A lightweight neural network for identifying plant diseases on mobile devices."
+                        }
+                    ]
+                },
+                {
+                    "paper_id": "P3",
+                    "status": "not_addressed",
+                    "reason": "Evidence explicitly states an absence of mobile application support.",
+                    "evidence": [
+                        {
+                            "paper_id": "P3",
+                            "section": "limitations",
+                            "text": "Absence of mobile application support"
+                        }
+                    ]
+                }
+            ],
+            "reported_count": 1,
+            "not_addressed_count": 2,
+            "unclear_count": 0,
+            "papers_analyzed": 3,
+            "collection_limitations": "Based only on supplied research papers. Other relevant studies may not be included."
+        },
+        {
+            "aspect": "Field Testing and Evaluation",
+            "coverage": [
+                {
+                    "paper_id": "P1",
+                    "status": "not_addressed",
+                    "reason": "Evidence explicitly states there was no field testing.",
+                    "evidence": [
+                        {
+                            "paper_id": "P1",
+                            "section": "limitations",
+                            "text": "No field testing"
+                        }
+                    ]
+                },
+                {
+                    "paper_id": "P2",
+                    "status": "not_addressed",
+                    "reason": "Evidence explicitly states a lack of real-world farm evaluation.",
+                    "evidence": [
+                        {
+                            "paper_id": "P2",
+                            "section": "limitations",
+                            "text": "Lack of real-world farm evaluation"
+                        }
+                    ]
+                },
+                {
+                    "paper_id": "P3",
+                    "status": "reported",
+                    "reason": "Evidence confirms identification under real farming conditions.",
+                    "evidence": [
+                        {
+                            "paper_id": "P3",
+                            "section": "abstract",
+                            "text": "Machine learning for identifying crop infections under real farming conditions."
+                        }
+                    ]
+                }
+            ],
+            "reported_count": 1,
+            "not_addressed_count": 2,
+            "unclear_count": 0,
+            "papers_analyzed": 3,
+            "collection_limitations": "Based only on supplied research papers. Other relevant studies may not be included."
+        },
+        {
+            "aspect": "Mobile Deployment and Field Testing Combination",
+            "coverage": [
+                {
+                    "paper_id": "P1",
+                    "status": "not_addressed",
+                    "reason": "Both mobile deployment and field testing are explicitly excluded.",
+                    "evidence": [
+                        {
+                            "paper_id": "P1",
+                            "section": "limitations",
+                            "text": "No field testing"
+                        },
+                        {
+                            "paper_id": "P1",
+                            "section": "limitations",
+                            "text": "No mobile deployment"
+                        }
+                    ]
+                },
+                {
+                    "paper_id": "P2",
+                    "status": "not_addressed",
+                    "reason": "Real-world farm evaluation is explicitly lacking.",
+                    "evidence": [
+                        {
+                            "paper_id": "P2",
+                            "section": "limitations",
+                            "text": "Lack of real-world farm evaluation"
+                        }
+                    ]
+                },
+                {
+                    "paper_id": "P3",
+                    "status": "not_addressed",
+                    "reason": "Mobile application support is explicitly absent.",
+                    "evidence": [
+                        {
+                            "paper_id": "P3",
+                            "section": "limitations",
+                            "text": "Absence of mobile application support"
+                        }
+                    ]
+                }
+            ],
+            "reported_count": 0,
+            "not_addressed_count": 3,
+            "unclear_count": 0,
+            "papers_analyzed": 3,
+            "collection_limitations": "Based only on supplied research papers. Other relevant studies may not be included."
+        }
+    ]
+}
