@@ -1,0 +1,234 @@
+[
+  {
+    "file_name": "2.pdf",
+    "file_path": "C:\\Users\\satis\\papers\\2.pdf",
+    "status": "success",
+    "page_count": 22,
+    "error_message": null,
+    "extraction": {
+      "title": "Survey on opinions and usage patterns for the ResearchGate platform",
+      "abstract": {
+        "present": true,
+        "summary": "This study investigates scientists' opinions and usage patterns of ResearchGate via an online 19-question survey of 695 researchers in physics, biology, medicine, and neuroscience. It examines time and effort invested, perceived added value, social influence, future usage intentions, and the role of the RG score, while assessing the statistical influence of age, sex, origin, and scientific discipline—finding that origin is frequently decisive and the remaining factors significantly affect over 25% of responses.",
+        "evidence": [
+          {
+            "page": 1,
+            "passage": "Based on a survey, the following study investigates opinions and also usage patterns relating to the ResearchGate social networking site for scientists and researchers. The survey consisted of 19 questions and was conducted online with 695 scientists from the disciplines of physics, biology, medicine, and neuroscience."
+          },
+          {
+            "page": 1,
+            "passage": "The results clearly show that the origin of the participants is frequently decisive, but that the remaining factors also have a considerable influence on the responses for more than 25% of the questions."
+          }
+        ]
+      },
+      "methodology": {
+        "present": true,
+        "summary": "The study adapted the unified theory of acceptance and use of technology (UTAUT) model—removing Experience and Facilitating Conditions and adding Scientific Field and RG Score—to design a 19-question online survey using 5-point Likert scales, free-answer fields, and optional open comments. Deployed via Google Forms, invitations were emailed to 10,000 randomly selected authors (2,500 each from medicine, physics, biology, and neuroscience) extracted from Web of Science. Responses were analyzed descriptively alongside comments and via ANOVA tests in SPSS (p <= 0.05 for high statistical significance) to evaluate the effects of age, gender, origin, and scientific discipline.",
+        "evidence": [
+          {
+            "page": 2,
+            "passage": "The survey model is based on the unified theory of acceptance and use of technology (UTAUT), which is employed to construct user surveys on new information systems."
+          },
+          {
+            "page": 6,
+            "passage": "The platform Google Forms (Information on Google Forms: https://www.google.com/forms/about/) was selected to implement the survey. In order to reach the greatest possible number of scientists, invitations to take part in the survey were sent to email addresses specified by scientists as contact addresses in their publications, large numbers of which were downloaded with the aid of Web of Science."
+          },
+          {
+            "page": 7,
+            "passage": "However, in order to investigate the influence of these factors, the statistical significance was scrutinized with respect to the 19 questions. This was implemented with the aid of the ANOVA test of the statistical analysis software SPSS and on the basis of the calculated p-values shows whether the corresponding factor influences the answers given by the respondents or not."
+          }
+        ]
+      },
+      "datasets": {
+        "present": true,
+        "summary": "The sampling frame was built from publication contact email addresses downloaded from Web of Science across medicine, physics, biology, and neuroscience; after filtering presumed disposable addresses and randomizing, 2,500 emails per field (10,000 total) were invited. The resulting dataset consists of 695 fully completed survey responses collected between 2 February and 11 April 2016 (67% male, 33% female; relative majority aged 31–40 at 35%; most represented countries Germany, UK, USA, Italy, France, and Spain), publicly archived on Figshare.",
+        "evidence": [
+          {
+            "page": 1,
+            "passage": "Data Availability Statement: All of the data can be found under this link: https://doi.org/10.6084/m9.figshare.7123172."
+          },
+          {
+            "page": 6,
+            "passage": "Four scientific areas were selected for the investigation (medicine, physics, biology, and neuroscience). The query output was downloaded, converted separately into Excel tables, all email addresses were copied from the EM (email) column into a separate sheet and all (assumed) disposable email addresses filtered out"
+          },
+          {
+            "page": 7,
+            "passage": "In the period from 2 February to 11 April 2016, a total of 695 fully completed surveys were received, after which the survey was closed."
+          }
+        ]
+      },
+      "results": {
+        "present": true,
+        "summary": "Most respondents invest very little time on ResearchGate (83% spend less than one hour/week browsing/searching; 94% less than one hour/week updating profiles), do not consider the effort excessive (55%), and need no assistance (79%). While 80% created their own profiles, 16% were created by ResearchGate. Majority disagreed that they experienced job-related benefits (52%) and had never asked (81%) or answered (59%) Q&A questions, though 38% agreed ResearchGate increased their academic influence/reputation and 65% felt using it makes sense. Social pressure was minimal (6% from colleagues, 3% from superiors; >77% voluntary use), and most did not commit to increasing future activity. Regarding the RG score, 57% did not understand its calculation and 41% disagreed it appropriately represents reputation, yet 32% considered having a high/increasing score personally important. ANOVA tests showed origin was the strongest factor (10/19 questions with p < 0.05), followed by discipline and age (5/19 each), and gender (4/19), with participants from India, Brazil, and Spain generally viewing ResearchGate and the RG score more positively than those from the USA, Canada, and Western Europe.",
+        "evidence": [
+          {
+            "page": 7,
+            "passage": "The majority of respondents said that they spent less than one hour a week on ResearchGate for searches, browsing, or similar activities (83%). ... 94% of the users stated that they spent less than an hour per week on this activity."
+          },
+          {
+            "page": 13,
+            "passage": "More than half the survey participants (57%) stated that they tended not to understand or didn’t understand at all how the ResearchGate metric was calculated."
+          },
+          {
+            "page": 15,
+            "passage": "Altogether, it can be established that the factor “origin” has the greatest influence on the responses of the survey participants: ten out of 19 questions display a p-value of less than 0.05 and thus very high statistical significance while three other questions are very close with a p-value of < 0.1. The scientific discipline and the age group are represented by five p-values each under 0.05 out of a total of 19."
+          }
+        ]
+      },
+      "conclusions": {
+        "present": true,
+        "summary": "The authors conclude that the survey largely answered the research questions: scientists spend minimal time on ResearchGate, rarely experience job-related benefits or social pressure, and do not generally plan to increase future activity, although a majority still see value in using the platform and believe it may increase academic influence. The RG score is argued to have no informative value as a composite indicator because it mixes citations with unlinked social activity and lacks transparency—similar to the Web of Science Impact Factor—yet many researchers still consider it personally important. Future work could adapt this survey model to compare other academic social networks such as Mendeley or Academia.edu.",
+        "evidence": [
+          {
+            "page": 20,
+            "passage": "The results of this survey were largely able to answer the original questions. The survey participants seemed to spend very little time on searches and on updating their profiles largely because ResearchGate does not seem to be the first port of call for scientific searches and since ResearchGate itself simplifies profile updates."
+          },
+          {
+            "page": 20,
+            "passage": "The survey model developed here could be taken over, adapted, or further developed in future research work in order to implement a similar survey for related academic social networks such as Mendeley or Academia.edu."
+          },
+          {
+            "page": 21,
+            "passage": "It remains to be noted that due to the fact that scientists tend to not fully understand the calculation of the RG-Score, the importance seems to be relatively high based on the results of the survey. This is comparable to the significance of the Impact Factor from Web of Science which is also not fully transparent."
+          }
+        ]
+      },
+      "limitations": {
+        "present": true,
+        "summary": "There is no dedicated Limitations section, but the authors explicitly note several scope, methodological, and data constraints: the survey took place before the publishers' 'Coalition for responsible sharing' actions against ResearchGate, which are excluded; the UTAUT Experience factor was omitted because membership duration is not shown on profiles and self-reports were expected to be imprecise; and no participants who approved of the RG score's calculation/representation provided explanatory comments, limiting insight into supportive views. The authors also note that detailed subgroup results are omitted from the text for clarity.",
+        "evidence": [
+          {
+            "page": 2,
+            "passage": "The survey was conducted prior to the recent actions of the publishers’ “Coalition for responsible sharing” against ResearchGate which are therefore not a subject matter of this publication"
+          },
+          {
+            "page": 4,
+            "passage": "For the same reason, the factor of Experience was deleted because although the question could have been posed, it was expected that the respondents’ answers would have been too imprecise since their period of their membership is not recorded in their profiles."
+          },
+          {
+            "page": 14,
+            "passage": "However, whereas many of the participants who rejected the RG score provided comments on their answers, no comment was included by those who approved of the score which might have indicated why they were of this opinion."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "file_name": "ResearchGateArticles_preprint.pdf",
+    "file_path": "C:\\Users\\satis\\papers\\ResearchGateArticles_preprint.pdf",
+    "status": "success",
+    "page_count": 21,
+    "error_message": null,
+    "extraction": {
+      "title": "ResearchGate Articles: Age, Discipline, Audience Size and Impact",
+      "abstract": {
+        "present": true,
+        "summary": "The study assesses samples of ResearchGate articles uploaded on specific dates to examine their age, discipline, and whether ResearchGate view counts are useful impact indicators compared with Mendeley readers and Scopus-indexed citations. It finds that ResearchGate is dominated by recent articles (attracting roughly three times as many views as older ones), has uneven disciplinary coverage, and exhibits low to moderate positive correlations between views and both Scopus citations and Mendeley readers, suggesting view counts may reflect a wider audience and act as a new audience indicator.",
+        "evidence": [
+          {
+            "page": 2,
+            "passage": "The large multidisciplinary academic social web site ResearchGate aims to help academics to connect with each other and to publicise their work. Despite its popularity, little is known about the age and discipline of the articles uploaded and viewed in the site and whether publication statistics from the site could be useful impact indicators."
+          },
+          {
+            "page": 2,
+            "passage": "This analysis shows that ResearchGate is dominated by recent articles, which attract about three times as many views as older articles. ResearchGate has uneven coverage of scholarship, with the arts and humanities, health professions, and decision sciences poorly represented and some fields receiving twice as many views per article as others."
+          },
+          {
+            "page": 2,
+            "passage": "View counts for uploaded articles have low to moderate positive correlations with both Scopus citations and Mendeley readers, which is consistent with them tending to reflect a wider audience than Scopus-publishing scholars."
+          }
+        ]
+      },
+      "methodology": {
+        "present": true,
+        "summary": "Because ResearchGate does not provide an exhaustive list of uploads, automated Bing API searches via Webometric Analyst (using query splitting to mitigate the 1,000-result cap per query) were used to identify publication URLs uploaded on specific dates during the last 28 days of January 2014, July 2014, and January 2015. Pages were downloaded using SocSciBot in June 2015 and parsed for full-text publications and DOIs. Articles with DOIs were matched against Mendeley reader counts and Scopus-indexed journal article citations and subject classifications (using the first of the 36 broad Scopus codes). Spearman correlations were computed separately by subject and year due to skewness, and medians and offset log-transformed geometric means with 95% confidence intervals were used for averages, with time trends starting at 1981.",
+        "evidence": [
+          {
+            "page": 5,
+            "passage": "This used a large number of automatic Bing searches to identify publications that were uploaded to ResearchGate on specific dates."
+          },
+          {
+            "page": 6,
+            "passage": "Queries were submitted to Bing with its API using Webometric Analyst on June 8, 2015 for the last 28 days in both Januarys and July to retrieve papers uploaded on those dates. This produced a total of 122,424 ResearchGate publication URLs."
+          },
+          {
+            "page": 6,
+            "passage": "Spearman correlations were used because citation (de Solla Price, 1976) and alternative web data (Thelwall & Wilson, 2015) is typically skewed. Similarly, for measures of average, either median or geometric means are recommended and were used (Thelwall & Fairclough, 2015a; Thelwall & Wilson, 2014)."
+          }
+        ]
+      },
+      "datasets": {
+        "present": true,
+        "summary": "The custom dataset combined records retrieved in June 2015 from ResearchGate (via Bing), Mendeley, and Scopus for uploads during January 2014, July 2014, and January 2015 (last 28 days of each month). Of 122,424 retrieved ResearchGate URLs, 68,731 (56%) valid downloaded pages contained full-text publications uploaded in those months (9,791 in Jan 2014; 34,878 in July 2014; 24,062 in Jan 2015). Among these, 39,406 (57%) contained a DOI, 16,252 (24%) matched journal articles with DOIs in Scopus (3,669 Jan 2014; 8,239 July 2014; 4,344 Jan 2015), and 14,789 (22%) also had Scopus subject categories (3,439 Jan 2014; 7,415 July 2014; 3,935 Jan 2015). Homogeneous subsets from July 2014 uploads in five fields (Medicine, Physics and Astronomy, Biochemistry, Agricultural, Materials Science) were analyzed separately for 2014 publications and pre-2005 publications.",
+        "evidence": [
+          {
+            "page": 6,
+            "passage": "Out of the downloaded pages, 68,731 (56%) contained a full-text publication and were uploaded during the three selected months. Most of these, 39,406 (57%), contained a DOI for the publication."
+          },
+          {
+            "page": 6,
+            "passage": "For articles with DOIs in ResearchGate, the reader counts of the articles in Mendeley and their Scopus-indexed citation counts were extracted using DOI searches."
+          },
+          {
+            "page": 7,
+            "passage": "A minority of publications in ResearchGate could be matched with journal articles having a DOI in Scopus (Table 1), with a smaller proportion for more recently uploaded articles."
+          }
+        ]
+      },
+      "results": {
+        "present": true,
+        "summary": "Only 24% of uploaded ResearchGate publications matched DOI-bearing journal articles in Scopus, declining from 37% in January 2014 to 18% in January 2015. Although the upload year was typically the single most common publication year, more documents overall came from previous years than the current year. Coverage was strongest in medicine, physical sciences, life sciences, and engineering, while social sciences and especially arts and humanities were poorly represented. More recent articles drew more views than older ones (1980s articles received roughly one-third to one-half the views of recent-decade articles), though this trend reversed after about 2001. In July 2014 uploads, geometric mean views per article varied significantly by discipline, from 64 (Social Sciences) to 126 (Dentistry), highest in health and life sciences. Within homogeneous subject-year sets, Spearman correlations between ResearchGate views and both Scopus citations and Mendeley readers were generally positive, low to moderate, and statistically significant (for pre-2005 articles: views-citations 0.28 to 0.45, views-readers 0.25 to 0.40), whereas Mendeley readers correlated more strongly with Scopus citations (0.49 to 0.61). A post-hoc inspection of highly viewed 2014 medicine articles suggested clinically applied and student-relevant topics drove high views despite few citations or Mendeley readers.",
+        "evidence": [
+          {
+            "page": 9,
+            "passage": "More recent articles tended to be more viewed on ResearchGate than were older articles uploaded during the same month (Figures 4-6). Older articles still attracted a substantial amount of views, however. For example, articles from the 1980s attracted views at about a third to a half of the rate for articles from the most recent decade."
+          },
+          {
+            "page": 12,
+            "passage": "Ignoring the areas with wide confidence intervals, the variation is from 64 views per article (Social Sciences) to almost double at 126 views per article (Dentistry). In general, the health and life sciences articles were the most viewed."
+          },
+          {
+            "page": 14,
+            "passage": "The correlations between numbers of ResearchGate views and Scopus citations tend to be positive, low and statistically significant (Tables 2, 3). The same is true for the correlations between ResearchGate views and Mendeley readers."
+          }
+        ]
+      },
+      "conclusions": {
+        "present": true,
+        "summary": "ResearchGate exhibits wide coverage across disciplines and years, though recent years are much more heavily represented and arts and humanities and some social sciences are poorly covered. Since older articles attract at least a third as many views as recent ones and all disciplines draw at least half the views of the most-viewed field, scholars across disciplines can benefit from uploading both new (priority) and older articles—assuming view counts are not artificially inflated. Low to moderate correlations with Scopus citations and Mendeley readers, supported by a small post-hoc analysis of medicine, suggest ResearchGate views may capture a broader readership than Mendeley. However, because views only exist for uploaded articles, depend on alternative full-text availability, and can be gamed, ResearchGate data should be excluded from formal evaluations and used only for self-evaluations and readership studies pending a full-scale assessment.",
+        "evidence": [
+          {
+            "page": 16,
+            "passage": "Despite the older articles in ResearchGate apparently not having been selected for higher research impact, they were viewed at least a third as often, on average, as recent articles and so it makes sense for scholars to upload older articles to the site in order to attract and audience, although newer articles should be the priority."
+          },
+          {
+            "page": 16,
+            "passage": "ResearchGate article views have low to moderate correlations with both Scopus citations and Mendeley readers, indicating that they are related to scholarly impact but that the relationship is not close."
+          },
+          {
+            "page": 17,
+            "passage": "These limitations, and the potential for gaming the figures, would rule out ResearchGate data from formal evaluations but it can still be useful for self-evaluations (Wouters & Costas, 2012) and investigations of patterns of readership within academia (e.g., Mohammadi & Thelwall, 2014)."
+          }
+        ]
+      },
+      "limitations": {
+        "present": true,
+        "summary": "Key limitations include: (1) DOI-bearing ResearchGate publications may differ systematically from non-DOI ones (e.g., more likely added by ResearchGate crawlers and fewer older articles having DOIs); (2) Bing search sampling is non-exhaustive (subject to incomplete indexing and the 1,000-result limit) and may bias toward more popular articles, and upload dates stopped being displayed in the same format in July 2015; (3) restricting analyses to DOI articles indexed in Scopus biases results toward English-language, higher-impact journals and excludes non-journal formats; (4) absolute view counts may be misleading or inflated by robots, authors/administrators checking pages, casual browsing, spam, or artificial gaming, which threatens cross-year and cross-discipline magnitude comparisons; and (5) view counts only cover articles uploaded to ResearchGate and are affected by alternative full-text sources elsewhere.",
+        "evidence": [
+          {
+            "page": 16,
+            "passage": "An important limitation of the DOI analysis is that publications with DOIs in ResearchGate may have a different character to other publications. For example, a much greater proportion of these may have been found by ResearchGate crawlers than initially uploaded by members and a smaller fraction of older articles may have DOIs."
+          },
+          {
+            "page": 16,
+            "passage": "Another limitation is that the ResearchGate publications were identified through Bing queries and since search engines do not crawl the whole web, it is possible that Bing has found, or chosen to index, a biased subset of ResearchGate."
+          },
+          {
+            "page": 16,
+            "passage": "A limitation of the view count statistic is that its absolute size may be misleading if some of the numbers were derived from robots crawling the site or from authors or administrators checking pages for viewing statistics."
+          }
+        ]
+      }
+    }
+  }
+]

@@ -1,30 +1,8 @@
-import hashlib
-import json
 import html
 
 import streamlit as st
 
-
-# =====================================
-# COLLECTION VALIDATION
-# =====================================
-
-def collection_hash(papers):
-
-    content = json.dumps(
-        papers,
-        sort_keys=True,
-        ensure_ascii=False
-    )
-
-    return hashlib.sha256(
-        content.encode("utf-8")
-    ).hexdigest()
-
-
-def navigate(page):
-
-    st.session_state.current_page = page
+from frontend.data_store import collection_hash, navigate
 
 
 # =====================================

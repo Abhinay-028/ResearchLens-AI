@@ -1,3 +1,4 @@
+import hashlib
 import json
 from pathlib import Path
 
@@ -6,6 +7,15 @@ import streamlit as st
 ROOT = Path(__file__).resolve().parent.parent
 PAPERS_PATH = ROOT / "data" / "papers.json"
 CSS_PATH = ROOT / "assets" / "style.css"
+
+
+def collection_hash(papers: list) -> str:
+    content = json.dumps(papers, sort_keys=True, ensure_ascii=False)
+    return hashlib.sha256(content.encode("utf-8")).hexdigest()
+
+
+def navigate(page: str) -> None:
+    st.session_state.current_page = page
 
 
 def load_papers() -> list:

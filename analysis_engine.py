@@ -2,10 +2,20 @@ import json
 import os
 from functools import lru_cache
 
-from google import genai
-from google.genai import errors
-from sentence_transformers import SentenceTransformer
+from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
+
+try:
+    from google import genai
+    from google.genai import errors
+except Exception:
+    genai = None
+    errors = None
+
+try:
+    from sentence_transformers import SentenceTransformer
+except Exception:
+    SentenceTransformer = None
 
 
 # ==========================================
@@ -15,29 +25,143 @@ from sklearn.metrics.pairwise import cosine_similarity
 @lru_cache(maxsize=1)
 def load_model():
 
-    return SentenceTransformer(
-        "all-MiniLM-L6-v2",
-        local_files_only=True
-    )
+    if SentenceTransformer is None:
+        return None
+
+    try:
+        return SentenceTransformer(
+            "all-MiniLM-L6-v2",
+            local_files_only=True
+        )
+    except Exception:
+        return None
+
+
+def compute_similarity_matrix(texts, model=None):
+
+    safe_texts = [
+        text if isinstance(text, str) and text.strip() else " "
+        for text in texts
+    ]
+
+    if model is not None:
+        embeddings = model.encode(safe_texts)
+        return cosine_similarity(embeddings), "all-MiniLM-L6-v2"
+
+    vectorizer = TfidfVectorizer(stop_words="english")
+    try:
+        matrix = vectorizer.fit_transform(safe_texts)
+        return cosine_similarity(matrix), "tfidf-cosine"
+    except ValueError:
+        n = len(safe_texts)
+        return [[1.0 if i == j else 0.0 for j in range(n)] for i in range(n)], "tfidf-cosine"
 
 
 # ==========================================
 # 2. LOCAL BACKUP ANALYSIS
 # ==========================================
 
-def local_analysis(papers, evidence, model):
+def local_analysis(papers, evidence, model, similarity_matrix=None, sim_model_name="tfidf-cosine"):
 
     analysis = {
         "analysis_mode": "local_fallback",
-        "model_used": "all-MiniLM-L6-v2",
+        "model_used": sim_model_name,
         "similarities": [],
         "differences": [],
         "gaps": [],
         "aspects": [],
         "warning": (
-            "Using limited local semantic analysis."
+            "Running local offline analysis (no Gemini API key or model unavailable). "
+            "Add GEMINI_API_KEY for full AI synthesis."
         )
     }
+
+    # Build basic evidence-backed similarities from paper similarity matrix
+    paper_ids = [paper["paper_id"] for paper in papers]
+    if similarity_matrix is not None and len(papers) >= 2:
+        best_pair = None
+        best_score = -1.0
+        for i in range(len(papers)):
+            for j in range(i + 1, len(papers)):
+                score = float(similarity_matrix[i][j])
+                if score > best_score:
+                    best_score = score
+                    best_pair = (paper_ids[i], paper_ids[j])
+        if best_pair:
+            pair_eids = [
+                eid for pid in best_pair
+                for eid, rec in evidence.items()
+                if rec.get("paper_id") == pid and rec.get("field") in ("abstract", "title")
+            ][:4]
+            if pair_eids:
+                analysis["similarities"].append({
+                    "text": (
+                        f"{best_pair[0]} and {best_pair[1]} show the highest "
+                        f"abstract similarity ({best_score:.2f}) in this collection."
+                    ),
+                    "evidence_ids": pair_eids
+                })
+
+    # Build evidence-backed differences across methodology & dataset
+    for field, label in [("methodology", "Methodology"), ("dataset", "Dataset")]:
+        values = {}
+        field_eids = []
+        for paper in papers:
+            pid = paper["paper_id"]
+            val = paper.get(field)
+            text = ", ".join(val) if isinstance(val, list) else str(val or "").strip()
+            if text:
+                values[pid] = text[:120]
+                match = next(
+                    (
+                        eid for eid, rec in evidence.items()
+                        if rec.get("paper_id") == pid and rec.get("field") == field
+                    ),
+                    None
+                )
+                if match:
+                    field_eids.append(match)
+        if len(set(values.values())) >= 2 and field_eids:
+            summary = "; ".join(f"{pid}: {val}" for pid, val in values.items())
+            analysis["differences"].append({
+                "text": f"{label} differs across papers ({summary}).",
+                "evidence_ids": field_eids
+            })
+
+    # Build core research coverage aspects from available extracted fields
+    aspect_defs = [
+        ("Methodology reported", "methodology"),
+        ("Dataset / sampling reported", "dataset"),
+        ("Empirical results reported", "results"),
+        ("Conclusions reported", "conclusion"),
+        ("Limitations disclosed", "limitations"),
+    ]
+    for aspect_title, field in aspect_defs:
+        coverage = []
+        for paper in papers:
+            pid = paper["paper_id"]
+            matching_ids = [
+                eid for eid, rec in evidence.items()
+                if rec.get("paper_id") == pid and rec.get("field") == field
+            ][:2]
+            if matching_ids:
+                coverage.append({
+                    "paper_id": pid,
+                    "status": "reported",
+                    "reason": f"Supporting evidence found in {field}.",
+                    "evidence_ids": matching_ids
+                })
+            else:
+                coverage.append({
+                    "paper_id": pid,
+                    "status": "unclear",
+                    "reason": f"No extracted {field} passage available.",
+                    "evidence_ids": []
+                })
+        analysis["aspects"].append({
+            "aspect": aspect_title,
+            "coverage": coverage
+        })
 
     limitation_ids = [
         eid for eid, record in evidence.items()
@@ -52,19 +176,18 @@ def local_analysis(papers, evidence, model):
         for eid in limitation_ids
     ]
 
-    vectors = model.encode(texts)
-    scores = cosine_similarity(vectors)
+    scores, _ = compute_similarity_matrix(texts, model)
 
     groups = []
-    threshold = 0.45
+    threshold = 0.45 if model is not None else 0.12
 
-    # Group semantically similar limitations
+    # Group semantically/lexically similar limitations
     for i in range(len(texts)):
 
         for group in groups:
 
             if all(
-                scores[i][j] >= threshold
+                float(scores[i][j]) >= threshold
                 for j in group
             ):
                 group.append(i)
@@ -85,57 +208,47 @@ def local_analysis(papers, evidence, model):
             for eid in ids
         }
 
-        # Detect recurring research limitations
+        # Detect recurring research limitations across papers
         if len(supporting_papers) >= 2:
 
+            short_title = texts[group[0]][:120]
+            if len(texts[group[0]]) > 120:
+                short_title += "..."
+
             analysis["gaps"].append({
-                "title": texts[group[0]],
+                "title": short_title,
                 "explanation": (
-                    "Semantically similar limitations "
-                    "were identified across multiple papers."
+                    "Similar limitations were identified across multiple "
+                    "papers in the supplied collection."
                 ),
                 "evidence_ids": ids,
                 "research_question": (
                     "How can future studies address "
                     "this recurring limitation: "
-                    + texts[group[0]] + "?"
+                    + short_title + "?"
                 )
             })
 
-        # Generate local coverage matrix
-        coverage = []
-
-        for paper in papers:
-
-            paper_id = paper["paper_id"]
-
-            matching_ids = [
-                eid for eid in ids
-                if evidence[eid]["paper_id"] == paper_id
-            ]
-
-            coverage.append({
-                "paper_id": paper_id,
-                "status": (
-                    "reported"
-                    if matching_ids
-                    else "unclear"
+    # If no multi-paper overlap met the threshold, surface paper-specific limitations as candidate gaps
+    if not analysis["gaps"] and len(limitation_ids) >= 1:
+        for pid in paper_ids:
+            pid_lims = [eid for eid in limitation_ids if evidence[eid]["paper_id"] == pid][:2]
+            if not pid_lims:
+                continue
+            label = evidence[pid_lims[0]]["text"][:110]
+            if len(evidence[pid_lims[0]]["text"]) > 110:
+                label += "..."
+            analysis["gaps"].append({
+                "title": f"Unaddressed constraint ({pid}): {label}",
+                "explanation": (
+                    f"Explicitly noted as a limitation in {pid}. "
+                    "Investigate whether combining methods or data across papers mitigates it."
                 ),
-                "reason": (
-                    "Similar limitation reported."
-                    if matching_ids
-                    else "Insufficient matching evidence."
-                ),
-                "evidence_ids": matching_ids
+                "evidence_ids": pid_lims,
+                "research_question": (
+                    f"How could future work overcome the limitation reported in {pid}: {label}?"
+                )
             })
-
-        analysis["aspects"].append({
-            "aspect": (
-                "Reported limitation: "
-                + texts[group[0]]
-            ),
-            "coverage": coverage
-        })
 
     return analysis
 
@@ -144,7 +257,7 @@ def local_analysis(papers, evidence, model):
 # 3. MAIN ANALYSIS ENGINE
 # ==========================================
 
-def analyze_papers(papers):
+def analyze_papers(papers, api_key=None):
 
     if len(papers) < 2:
         raise ValueError(
@@ -176,11 +289,12 @@ def analyze_papers(papers):
         for paper in papers
     ]
 
-    embeddings = model.encode(abstracts)
+    scores, sim_model_name = compute_similarity_matrix(abstracts, model)
 
-    scores = cosine_similarity(embeddings)
-
-    similarity_matrix = scores.round(3).tolist()
+    if hasattr(scores, "round"):
+        similarity_matrix = scores.round(3).tolist()
+    else:
+        similarity_matrix = [[round(float(v), 3) for v in row] for row in scores]
 
     # --------------------------------------
     # COMPARISON TABLE
@@ -387,7 +501,7 @@ def analyze_papers(papers):
 
     analysis = None
 
-    api_key = os.getenv("GEMINI_API_KEY")
+    api_key = api_key or os.getenv("GEMINI_API_KEY")
 
     offline_mode = (
         os.getenv("RESEARCHLENS_OFFLINE") == "1"
@@ -395,11 +509,11 @@ def analyze_papers(papers):
 
     models = [
         "gemini-3.1-flash-lite",
-        "gemini-3.5-flash",
-        "gemini-3.5-flash-lite"
+        "gemini-2.5-flash",
+        "gemini-2.5-flash-lite"
     ]
 
-    if api_key and not offline_mode:
+    if api_key and not offline_mode and genai is not None:
 
         client = genai.Client(api_key=api_key)
 
@@ -453,22 +567,10 @@ def analyze_papers(papers):
 
                 break
 
-            except errors.APIError as error:
-
-                if error.code not in [
-                    404, 429, 500, 502, 503, 504
-                ]:
-                    raise
+            except Exception as error:
 
                 print(
-                    f"{model_name} unavailable "
-                    f"(Error {error.code})."
-                )
-
-            except (ValueError, TypeError):
-
-                print(
-                    f"{model_name} returned invalid JSON."
+                    f"{model_name} unavailable ({error})."
                 )
 
     # --------------------------------------
@@ -482,7 +584,9 @@ def analyze_papers(papers):
         analysis = local_analysis(
             papers,
             evidence,
-            model
+            model,
+            similarity_matrix=similarity_matrix,
+            sim_model_name=sim_model_name
         )
 
     # --------------------------------------

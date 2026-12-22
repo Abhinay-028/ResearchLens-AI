@@ -9,25 +9,27 @@ NODE_COLORS = {
 }
 
 
+def _short_label(text: str, limit: int = 34) -> str:
+    clean = " ".join(str(text).split())
+    return clean if len(clean) <= limit else clean[: limit - 1] + "…"
+
+
 def render_knowledge_graph(papers: list) -> None:
-    st.title("Knowledge graph", icon=":material/hub:")
+    st.title("Knowledge graph")
     st.caption(
-        "Each paper links to its methodology and its dataset. The legend names the node types."
+        "Each paper links to its methodology and its dataset. Hover over any node for the full description."
     )
 
     if not papers:
-        st.info(
-            "Load papers to draw the graph.",
-            icon=":material/info:",
-        )
+        st.info("Load papers to draw the graph.")
         return
 
     graph = nx.Graph()
     for paper in papers:
         paper_id = paper.get("paper_id") or "P?"
         title = paper.get("title") or "Untitled"
-        method = paper.get("methodology") or "Unknown method"
-        dataset = paper.get("dataset") or "Unknown dataset"
+        method = str(paper.get("methodology") or "Unknown method").strip() or "Unknown method"
+        dataset = str(paper.get("dataset") or "Unknown dataset").strip() or "Unknown dataset"
         method_id = f"method::{method}"
         dataset_id = f"dataset::{dataset}"
 
@@ -40,14 +42,14 @@ def render_knowledge_graph(papers: list) -> None:
         graph.add_node(
             method_id,
             node_type="Methodology",
-            label=method,
-            hover=f"Methodology · {method}",
+            label=_short_label(method),
+            hover=f"Methodology · {method[:220]}",
         )
         graph.add_node(
             dataset_id,
             node_type="Dataset",
-            label=dataset,
-            hover=f"Dataset · {dataset}",
+            label=_short_label(dataset),
+            hover=f"Dataset · {dataset[:220]}",
         )
         graph.add_edge(paper_id, method_id)
         graph.add_edge(paper_id, dataset_id)
@@ -115,14 +117,15 @@ def render_knowledge_graph(papers: list) -> None:
         ),
     )
 
-    with st.card("Papers, methods, and datasets", icon=":material/hub:"):
+    with st.container(border=True):
+        st.subheader("Papers, methods, and datasets")
         st.plotly_chart(
             figure,
+            width="stretch",
             theme="streamlit",
-            alt="Network of uploaded papers linked to their methodologies and datasets",
         )
 
-    with st.grid(3, min_column_width=160):
-        st.metric("Nodes", graph.number_of_nodes(), border=True, icon=":material/hub:")
-        st.metric("Links", graph.number_of_edges(), border=True, icon=":material/share:")
-        st.metric("Papers mapped", len(papers), border=True, icon=":material/article:")
+    c1, c2, c3 = st.columns(3)
+    c1.metric("Nodes", graph.number_of_nodes(), border=True)
+    c2.metric("Links", graph.number_of_edges(), border=True)
+    c3.metric("Papers mapped", len(papers), border=True)

@@ -2,3 +2,7 @@ streamlit
 pandas
 plotly
 networkx
+pymupdf
+google-genai
+pydantic
+scikit-learn
