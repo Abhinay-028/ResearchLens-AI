@@ -1,194 +1,414 @@
+import hashlib
+import json
+
 import streamlit as st
 
-SECTION_COLORS = {
-    "abstract": "gray",
-    "methodology": "blue",
-    "methods": "blue",
-    "dataset": "primary",
-    "results": "green",
-    "conclusion": "violet",
-    "limitations": "orange",
-    "discussion": "violet",
-}
 
+# =====================================
+# COLLECTION VALIDATION
+# =====================================
 
-def _semantic_score(paper_a: dict, paper_b: dict):
-    """Return a 0–1 cosine score when semantic.semantic_similarity is available."""
-    try:
-        from semantic import semantic_similarity
-    except ImportError:
-        return None
-    try:
-        score = semantic_similarity(paper_a, paper_b)
-    except Exception:
-        return None
-    if isinstance(score, (int, float)) and 0 <= float(score) <= 1:
-        return float(score)
-    return None
+def collection_hash(papers):
 
-
-def _paper_label(paper: dict) -> str:
-    return f"{paper.get('paper_id', 'P?')} — {paper.get('title', 'Untitled')}"
-
-
-def _markdown_report(paper_a: dict, paper_b: dict, score) -> str:
-    score_line = (
-        "Not computed. Connect semantic.semantic_similarity(paper_a, paper_b)."
-        if score is None
-        else f"{round(score * 100)}%"
+    content = json.dumps(
+        papers,
+        sort_keys=True,
+        ensure_ascii=False
     )
 
-    def block(paper: dict) -> str:
-        limitations = paper.get("limitations") or []
-        limitation_lines = "\n".join(f"- {item}" for item in limitations) or "- None recorded"
-        evidence_lines = []
-        for item in paper.get("evidence") or []:
-            section = item.get("section", "Section")
-            page = item.get("page", "?")
-            text = item.get("text", "")
-            evidence_lines.append(f"- [{section}, p. {page}] {text}")
-        evidence = "\n".join(evidence_lines) or "- None recorded"
-        return (
-            f"## {paper.get('paper_id', 'P?')}: {paper.get('title', 'Untitled')}\n"
-            f"**Abstract:** {paper.get('abstract') or 'Not recorded'}\n\n"
-            f"**Methodology:** {paper.get('methodology') or 'Not recorded'}\n\n"
-            f"**Dataset:** {paper.get('dataset') or 'Not recorded'}\n\n"
-            f"**Results:** {paper.get('results') or 'Not recorded'}\n\n"
-            f"**Conclusion:** {paper.get('conclusion') or 'Not recorded'}\n\n"
-            f"**Limitations:**\n{limitation_lines}\n\n"
-            f"**Evidence:**\n{evidence}\n"
-        )
-
-    same_dataset = paper_a.get("dataset") == paper_b.get("dataset")
-    same_method = paper_a.get("methodology") == paper_b.get("methodology")
-    return (
-        "# ResearchLens AI — comparison report\n\n"
-        f"**Papers:** {paper_a.get('paper_id', 'P?')} vs {paper_b.get('paper_id', 'P?')}\n\n"
-        f"**Dataset:** {'Match' if same_dataset else 'Differ'} "
-        f"({paper_a.get('dataset') or 'Not recorded'} vs {paper_b.get('dataset') or 'Not recorded'})\n\n"
-        f"**Methodology:** {'Match' if same_method else 'Differ'} "
-        f"({paper_a.get('methodology') or 'Not recorded'} vs {paper_b.get('methodology') or 'Not recorded'})\n\n"
-        f"**Semantic similarity:** {score_line}\n\n"
-        f"{block(paper_a)}\n"
-        f"{block(paper_b)}\n"
-        "---\n"
-        "Observations in this report are limited to the uploaded collection.\n"
-    )
+    return hashlib.sha256(
+        content.encode("utf-8")
+    ).hexdigest()
 
 
-def _render_paper(paper: dict, card_key: str) -> None:
-    with st.card(
-        str(paper.get("paper_id", "Paper")),
-        caption=paper.get("title") or "Untitled",
-        icon=":material/article:",
-        key=card_key,
-        height="stretch",
+def navigate(page):
+
+    st.session_state.current_page = page
+
+
+# =====================================
+# GET AI SIMILARITY SCORE
+# =====================================
+
+def get_similarity(papers, id_a, id_b):
+
+    result = st.session_state.get("rl_analysis")
+
+    if not result:
+        return None
+
+    if (
+        st.session_state.get("rl_analysis_hash")
+        != collection_hash(papers)
     ):
-        sections = [
-            ("Abstract", paper.get("abstract")),
-            ("Methodology", paper.get("methodology")),
-            ("Dataset", paper.get("dataset")),
-            ("Results", paper.get("results")),
-            ("Conclusion", paper.get("conclusion")),
-        ]
-        for label, value in sections:
-            st.markdown(f"**{label}**")
-            st.write(value or "Not recorded.")
+        return None
 
-        st.markdown("**Limitations**")
-        limitations = paper.get("limitations") or []
-        if limitations:
-            st.markdown("\n".join(f"- {item}" for item in limitations))
-        else:
-            st.write("Not recorded.")
+    labels = result.get("paper_ids", [])
+    matrix = result.get("similarity_matrix", [])
 
-        st.markdown("**Evidence**")
-        evidence = paper.get("evidence") or []
-        if not evidence:
-            st.write("Not recorded.")
-            return
-        for item in evidence:
-            section = str(item.get("section") or "Section")
-            page = item.get("page", "?")
-            color = SECTION_COLORS.get(section.strip().lower(), "gray")
-            st.badge(f"{section}, p. {page}", color=color, icon=":material/bookmark:")
-            st.write(item.get("text") or "Empty passage.")
+    if id_a not in labels or id_b not in labels:
+        return None
+
+    try:
+
+        index_a = labels.index(id_a)
+        index_b = labels.index(id_b)
+
+        return float(matrix[index_a][index_b])
+
+    except (IndexError, TypeError, ValueError):
+
+        return None
 
 
-def render_comparison(papers: list) -> None:
-    st.title("Compare papers", icon=":material/compare_arrows:")
-    st.caption("Field-level differences, cited evidence, and a slot for the semantic score.")
+# =====================================
+# SUPPORTING EVIDENCE
+# =====================================
 
-    if len(papers) < 2:
-        st.warning(
-            "Add at least two papers to data/papers.json before comparing.",
-            icon=":material/warning:",
+def show_evidence(paper, field):
+
+    aliases = {
+        "abstract": ["abstract"],
+        "methodology": ["methodology", "methods"],
+        "dataset": ["dataset", "datasets"],
+        "results": ["results", "findings"],
+        "conclusion": ["conclusion", "conclusions"],
+        "limitations": ["limitations"]
+    }
+
+    field_names = aliases.get(field, [field])
+
+    evidence = []
+
+    for item in paper.get("evidence") or []:
+
+        if not isinstance(item, dict):
+            continue
+
+        item_field = str(
+            item.get("field")
+            or item.get("section")
+            or ""
+        ).lower()
+
+        if item_field in field_names:
+            evidence.append(item)
+
+    st.markdown("**Supporting evidence**")
+
+    if not evidence:
+
+        st.caption(
+            "No verified supporting passage "
+            "is available for this section."
         )
+
         return
 
-    catalog = {_paper_label(paper): paper for paper in papers}
-    labels = list(catalog)
-    left, right = st.columns(2, vertical_alignment="bottom")
-    left_key = left.selectbox("Paper A", labels, index=0, key="paper_a_choice")
-    right_key = right.selectbox(
-        "Paper B",
-        labels,
-        index=1 if len(labels) > 1 else 0,
-        key="paper_b_choice",
-    )
-    paper_a = catalog[left_key]
-    paper_b = catalog[right_key]
+    for item in evidence:
 
-    if paper_a.get("paper_id") == paper_b.get("paper_id"):
-        st.warning("Paper A and paper B are the same record.", icon=":material/warning:")
+        page = item.get("page")
 
-    same_dataset = paper_a.get("dataset") == paper_b.get("dataset")
-    same_method = paper_a.get("methodology") == paper_b.get("methodology")
-    score = _semantic_score(paper_a, paper_b)
-
-    with st.container(horizontal=True, vertical_alignment="center"):
-        st.badge(
-            "Datasets match" if same_dataset else "Datasets differ",
-            icon=":material/check:" if same_dataset else ":material/difference:",
-            color="green" if same_dataset else "orange",
+        passage = (
+            item.get("text")
+            or item.get("passage")
+            or ""
         )
-        st.badge(
-            "Methods match" if same_method else "Methods differ",
-            icon=":material/check:" if same_method else ":material/difference:",
-            color="green" if same_method else "orange",
+
+        if not passage:
+            continue
+
+        page_label = (
+            f"Page {page}"
+            if page is not None
+            else "Page unavailable"
         )
-        if score is None:
-            st.badge(
-                "Semantic similarity pending",
-                icon=":material/hourglass_empty:",
-                color="gray",
-                help="Placeholder for sentence-transformer cosine similarity. Implement semantic.semantic_similarity(paper_a, paper_b) to return a score from 0 to 1.",
-            )
-        else:
-            st.badge(
-                f"Semantic similarity {round(score * 100)}%",
-                icon=":material/join_inner:",
-                color="blue",
-                help="Cosine similarity from sentence transformers, scaled to a percentage.",
-            )
+
+        st.caption(
+            f"{paper.get('paper_id', '')} · {page_label}"
+        )
+
+        st.write(passage)
+
+        st.divider()
+
+
+# =====================================
+# DISPLAY PAPER FIELD
+# =====================================
+
+def show_field(paper, field):
+
+    value = paper.get(field)
+
+    if not value:
+
+        st.caption(
+            "Not available in the extracted record."
+        )
+
+    elif isinstance(value, list):
+
+        for item in value:
+            st.write(f"- {item}")
+
+    else:
+
+        st.write(value)
+
+    st.divider()
+
+    show_evidence(paper, field)
+
+
+# =====================================
+# MAIN COMPARISON PAGE
+# =====================================
+
+def render_comparison(papers):
+
+    st.title("Compare research papers")
 
     st.caption(
-        f"Dataset: {paper_a.get('dataset') or 'Not recorded'} vs {paper_b.get('dataset') or 'Not recorded'}"
-        f" · Method: {paper_a.get('methodology') or 'Not recorded'} vs {paper_b.get('methodology') or 'Not recorded'}"
+        "Explore semantic relationships, compare "
+        "research approaches and inspect supporting "
+        "source evidence."
     )
 
-    col_a, col_b = st.columns(2, gap="medium")
-    with col_a:
-        _render_paper(paper_a, "paper_a")
-    with col_b:
-        _render_paper(paper_b, "paper_b")
+    if len(papers) < 2:
 
-    st.download_button(
-        "Download comparison report",
-        data=_markdown_report(paper_a, paper_b, score),
-        file_name=f"ResearchLens_{paper_a.get('paper_id', 'A')}_vs_{paper_b.get('paper_id', 'B')}.md",
-        mime="text/markdown",
-        icon=":material/download:",
-        type="primary",
-        key="download_report",
+        st.info(
+            "Upload at least two research papers "
+            "to start comparing."
+        )
+
+        st.button(
+            "Upload papers",
+            type="primary",
+            on_click=navigate,
+            args=("Upload papers",)
+        )
+
+        return
+
+    # Paper selection
+
+    st.subheader("Select papers")
+
+    indexes = list(range(len(papers)))
+
+    def paper_label(index):
+
+        paper = papers[index]
+
+        paper_id = paper.get(
+            "paper_id", f"P{index + 1}"
+        )
+
+        title = paper.get(
+            "title", "Untitled paper"
+        )
+
+        return f"{paper_id} — {title}"
+
+    select_left, select_right = st.columns(2)
+
+    with select_left:
+
+        index_a = st.selectbox(
+            "Paper A",
+            indexes,
+            index=0,
+            format_func=paper_label,
+            key="comparison_paper_a"
+        )
+
+    with select_right:
+
+        index_b = st.selectbox(
+            "Paper B",
+            indexes,
+            index=1,
+            format_func=paper_label,
+            key="comparison_paper_b"
+        )
+
+    if index_a == index_b:
+
+        st.warning(
+            "Please select two different research papers."
+        )
+
+        return
+
+    paper_a = papers[index_a]
+    paper_b = papers[index_b]
+
+    id_a = paper_a.get(
+        "paper_id", f"P{index_a + 1}"
+    )
+
+    id_b = paper_b.get(
+        "paper_id", f"P{index_b + 1}"
+    )
+
+    # Semantic similarity section
+
+    st.divider()
+
+    st.subheader("Semantic relationship")
+
+    score = get_similarity(
+        papers,
+        id_a,
+        id_b
+    )
+
+    with st.container(border=True):
+
+        if score is not None:
+
+            left, right = st.columns([1, 3])
+
+            with left:
+
+                st.metric(
+                    "Cosine similarity",
+                    f"{score:.2f}"
+                )
+
+            with right:
+
+                st.markdown(
+                    "**Semantic similarity**"
+                )
+
+                progress_value = max(
+                    0.0,
+                    min(1.0, (score + 1) / 2)
+                )
+
+                st.progress(progress_value)
+
+                st.caption(
+                    "Scale: -1 to +1. "
+                    "Higher values indicate greater "
+                    "semantic similarity."
+                )
+
+            st.caption(
+                "This score measures similarity in meaning. "
+                "It does not measure research quality, "
+                "accuracy or plagiarism."
+            )
+
+        else:
+
+            st.info(
+                "Semantic similarity is not available "
+                "for the current collection yet."
+            )
+
+            st.button(
+                "Go to AI Analysis",
+                type="primary",
+                on_click=navigate,
+                args=("Dashboard",)
+            )
+
+    # Paper overview cards
+
+    st.subheader("Selected research papers")
+
+    col_a, col_b = st.columns(2, gap="large")
+
+    with col_a:
+
+        with st.container(border=True):
+
+            st.caption(f"RESEARCH PAPER · {id_a}")
+
+            st.markdown(
+                f"### {paper_a.get('title', 'Untitled')}"
+            )
+
+            st.caption(
+                f"{paper_a.get('page_count', 0)} pages · "
+                f"{len(paper_a.get('evidence') or [])} "
+                "supporting passages"
+            )
+
+    with col_b:
+
+        with st.container(border=True):
+
+            st.caption(f"RESEARCH PAPER · {id_b}")
+
+            st.markdown(
+                f"### {paper_b.get('title', 'Untitled')}"
+            )
+
+            st.caption(
+                f"{paper_b.get('page_count', 0)} pages · "
+                f"{len(paper_b.get('evidence') or [])} "
+                "supporting passages"
+            )
+
+    # Side-by-side comparison
+
+    st.divider()
+
+    st.subheader("Detailed comparison")
+
+    st.caption(
+        "Expand a section to compare the extracted "
+        "information and its supporting passages."
+    )
+
+    fields = [
+
+        ("Abstract", "abstract"),
+
+        ("Methodology", "methodology"),
+
+        ("Dataset", "dataset"),
+
+        ("Results and findings", "results"),
+
+        ("Conclusion", "conclusion"),
+
+        ("Research limitations", "limitations")
+    ]
+
+    for label, field in fields:
+
+        with st.expander(
+            label,
+            expanded=(field == "methodology")
+        ):
+
+            first, second = st.columns(
+                2,
+                gap="large"
+            )
+
+            with first:
+
+                st.markdown(f"**Paper {id_a}**")
+
+                show_field(paper_a, field)
+
+            with second:
+
+                st.markdown(f"**Paper {id_b}**")
+
+                show_field(paper_b, field)
+
+    st.divider()
+
+    st.caption(
+        f"Comparing {id_a} and {id_b} from a collection "
+        f"of {len(papers)} uploaded papers. "
+        "Missing extracted information does not prove "
+        "that an aspect is absent from a paper."
     )
