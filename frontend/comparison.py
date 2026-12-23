@@ -2,10 +2,10 @@ import streamlit as st
 
 from frontend.data_store import collection_hash, navigate
 
-
 # =====================================
 # GET AI SIMILARITY SCORE
 # =====================================
+
 
 def get_similarity(papers, id_a, id_b):
 
@@ -14,10 +14,7 @@ def get_similarity(papers, id_a, id_b):
     if not result:
         return None
 
-    if (
-        st.session_state.get("rl_analysis_hash")
-        != collection_hash(papers)
-    ):
+    if st.session_state.get("rl_analysis_hash") != collection_hash(papers):
         return None
 
     labels = result.get("paper_ids", [])
@@ -42,6 +39,7 @@ def get_similarity(papers, id_a, id_b):
 # SUPPORTING EVIDENCE
 # =====================================
 
+
 def show_evidence(paper, field):
 
     aliases = {
@@ -50,7 +48,7 @@ def show_evidence(paper, field):
         "dataset": ["dataset", "datasets"],
         "results": ["results", "findings"],
         "conclusion": ["conclusion", "conclusions"],
-        "limitations": ["limitations"]
+        "limitations": ["limitations"],
     }
 
     field_names = aliases.get(field, [field])
@@ -62,11 +60,7 @@ def show_evidence(paper, field):
         if not isinstance(item, dict):
             continue
 
-        item_field = str(
-            item.get("field")
-            or item.get("section")
-            or ""
-        ).lower()
+        item_field = str(item.get("field") or item.get("section") or "").lower()
 
         if item_field in field_names:
             evidence.append(item)
@@ -75,10 +69,7 @@ def show_evidence(paper, field):
 
     if not evidence:
 
-        st.caption(
-            "No verified supporting passage "
-            "is available for this section."
-        )
+        st.caption("No verified supporting passage " "is available for this section.")
 
         return
 
@@ -86,24 +77,14 @@ def show_evidence(paper, field):
 
         page = item.get("page")
 
-        passage = (
-            item.get("text")
-            or item.get("passage")
-            or ""
-        )
+        passage = item.get("text") or item.get("passage") or ""
 
         if not passage:
             continue
 
-        page_label = (
-            f"Page {page}"
-            if page is not None
-            else "Page unavailable"
-        )
+        page_label = f"Page {page}" if page is not None else "Page unavailable"
 
-        st.caption(
-            f"{paper.get('paper_id', '')} · {page_label}"
-        )
+        st.caption(f"{paper.get('paper_id', '')} · {page_label}")
 
         st.write(passage)
 
@@ -114,15 +95,14 @@ def show_evidence(paper, field):
 # DISPLAY PAPER FIELD
 # =====================================
 
+
 def show_field(paper, field):
 
     value = paper.get(field)
 
     if not value:
 
-        st.caption(
-            "Not available in the extracted record."
-        )
+        st.caption("Not available in the extracted record.")
 
     elif isinstance(value, list):
 
@@ -142,35 +122,24 @@ def show_field(paper, field):
 # MAIN COMPARISON PAGE
 # =====================================
 
+
 def render_comparison(papers):
 
-    st.title("Compare research papers")
+    st.title("Compare papers")
 
-    st.caption(
-        "Explore semantic relationships, compare "
-        "research approaches and inspect supporting "
-        "source evidence."
-    )
+    st.caption("Choose a pair, then open a section to inspect the source passages.")
 
     if len(papers) < 2:
 
-        st.info(
-            "Upload at least two research papers "
-            "to start comparing."
-        )
+        st.info("Upload at least two research papers " "to start comparing.")
 
         st.button(
-            "Upload papers",
-            type="primary",
-            on_click=navigate,
-            args=("Upload papers",)
+            "Upload papers", type="primary", on_click=navigate, args=("Upload papers",)
         )
 
         return
 
     # Paper selection
-
-    st.subheader("Select papers")
 
     indexes = list(range(len(papers)))
 
@@ -178,13 +147,9 @@ def render_comparison(papers):
 
         paper = papers[index]
 
-        paper_id = paper.get(
-            "paper_id", f"P{index + 1}"
-        )
+        paper_id = paper.get("paper_id", f"P{index + 1}")
 
-        title = paper.get(
-            "title", "Untitled paper"
-        )
+        title = paper.get("title", "Untitled paper")
 
         return f"{paper_id} — {title}"
 
@@ -197,7 +162,7 @@ def render_comparison(papers):
             indexes,
             index=0,
             format_func=paper_label,
-            key="comparison_paper_a"
+            key="comparison_paper_a",
         )
 
     with select_right:
@@ -207,41 +172,27 @@ def render_comparison(papers):
             indexes,
             index=1,
             format_func=paper_label,
-            key="comparison_paper_b"
+            key="comparison_paper_b",
         )
 
     if index_a == index_b:
 
-        st.warning(
-            "Please select two different research papers."
-        )
+        st.warning("Please select two different research papers.")
 
         return
 
     paper_a = papers[index_a]
     paper_b = papers[index_b]
 
-    id_a = paper_a.get(
-        "paper_id", f"P{index_a + 1}"
-    )
+    id_a = paper_a.get("paper_id", f"P{index_a + 1}")
 
-    id_b = paper_b.get(
-        "paper_id", f"P{index_b + 1}"
-    )
+    id_b = paper_b.get("paper_id", f"P{index_b + 1}")
 
     # Semantic similarity section
 
-    st.divider()
+    score = get_similarity(papers, id_a, id_b)
 
-    st.subheader("Semantic relationship")
-
-    score = get_similarity(
-        papers,
-        id_a,
-        id_b
-    )
-
-    with st.container(border=True):
+    with st.container(key="panel_score"):
 
         if score is not None:
 
@@ -249,21 +200,13 @@ def render_comparison(papers):
 
             with left:
 
-                st.metric(
-                    "Cosine similarity",
-                    f"{score:.2f}"
-                )
+                st.metric("Cosine similarity", f"{score:.2f}")
 
             with right:
 
-                st.markdown(
-                    "**Semantic similarity**"
-                )
+                st.markdown("**Semantic similarity**")
 
-                progress_value = max(
-                    0.0,
-                    min(1.0, (score + 1) / 2)
-                )
+                progress_value = max(0.0, min(1.0, (score + 1) / 2))
 
                 st.progress(progress_value)
 
@@ -287,27 +230,20 @@ def render_comparison(papers):
             )
 
             st.button(
-                "Go to AI Analysis",
-                type="primary",
-                on_click=navigate,
-                args=("Dashboard",)
+                "Open overview", type="primary", on_click=navigate, args=("Dashboard",)
             )
 
     # Paper overview cards
-
-    st.subheader("Selected research papers")
 
     col_a, col_b = st.columns(2, gap="large")
 
     with col_a:
 
-        with st.container(border=True):
+        with st.container(key="panel_left"):
 
             st.caption(f"RESEARCH PAPER · {id_a}")
 
-            st.markdown(
-                f"### {paper_a.get('title', 'Untitled')}"
-            )
+            st.markdown(f"### {paper_a.get('title', 'Untitled')}")
 
             st.caption(
                 f"{paper_a.get('page_count', 0)} pages · "
@@ -317,13 +253,11 @@ def render_comparison(papers):
 
     with col_b:
 
-        with st.container(border=True):
+        with st.container(key="panel_right"):
 
             st.caption(f"RESEARCH PAPER · {id_b}")
 
-            st.markdown(
-                f"### {paper_b.get('title', 'Untitled')}"
-            )
+            st.markdown(f"### {paper_b.get('title', 'Untitled')}")
 
             st.caption(
                 f"{paper_b.get('page_count', 0)} pages · "
@@ -343,31 +277,19 @@ def render_comparison(papers):
     )
 
     fields = [
-
         ("Abstract", "abstract"),
-
         ("Methodology", "methodology"),
-
         ("Dataset", "dataset"),
-
         ("Results and findings", "results"),
-
         ("Conclusion", "conclusion"),
-
-        ("Research limitations", "limitations")
+        ("Research limitations", "limitations"),
     ]
 
     for label, field in fields:
 
-        with st.expander(
-            label,
-            expanded=(field == "methodology")
-        ):
+        with st.expander(label, expanded=(field == "methodology")):
 
-            first, second = st.columns(
-                2,
-                gap="large"
-            )
+            first, second = st.columns(2, gap="large")
 
             with first:
 

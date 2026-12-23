@@ -1,0 +1,94 @@
+<div id="lens-home">
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+   <symbol id="up" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+   <symbol id="upload" viewBox="0 0 24 24"><path d="M12 16V3M7 8l5-5 5 5M4 14v4q0 3 3 3h10q3 0 3-3v-4"/></symbol>
+   <symbol id="play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.6"/><path d="m10 8.4 5.5 3.6-5.5 3.6Z" fill="currentColor" stroke-width="1.3"/></symbol>
+   <symbol id="stars" viewBox="0 0 24 24"><path d="M10 4q.9 8 9 9-8.1.9-9 9-.9-8.1-9-9 8.1-1 9-9Z" fill="currentColor" stroke-width="1"/><path d="M19 2v6m-3-3h6"/></symbol>
+   <symbol id="papers" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 3v18M6.5 9h2M6.5 13h2M15.5 9h2M15.5 13h2"/></symbol>
+   <symbol id="gaps" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="8"/><path d="m16.5 16.5 5 5M7 10.5h7m-3.5-3.5v7"/></symbol>
+   <symbol id="graph" viewBox="0 0 24 24"><circle cx="12" cy="5" r="3"/><circle cx="5" cy="18" r="3"/><circle cx="19" cy="18" r="3"/><path d="m10.5 8-4 7M13.5 8l4 7M8 18h8"/></symbol>
+   <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  </svg>
+  <div id="top">
+   <div class="scene" aria-hidden="true"><div class="image"><i></i><i></i><i></i></div></div>
+   <header class="bound">
+    <button class="brand" data-to="top">{{mark}}<span>ResearchLens <b>AI</b></span></button>
+    <nav aria-label="Page sections" class="glass">
+     <button data-to="top" aria-current="location">Home</button>
+     <button data-to="features">Features</button>
+     <button data-to="guide">How it works</button>
+    </nav>
+    <button data-open="Dashboard" class="pill workspace glass"><span><span class="long">Open </span>workspace</span> <svg><use href="#up"/></svg></button>
+    <button class="menu glass" aria-label="Page menu" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 8h16M4 16h16"/></svg></button>
+   </header>
+   <div class="intro bound">
+    <div class="badge glass"><svg><use href="#stars"/></svg>AI-powered literature review</div>
+    <h1>Find the gaps<br><em>in research.</em></h1>
+    <p>Compare papers, trace the evidence, and uncover what’s missing from your research collection.</p>
+    <div class="actions">
+     <button class="pill primary" data-open="Upload papers"><svg><use href="#upload"/></svg>Upload papers</button>
+     <button class="pill glass" data-demo="1"><svg><use href="#play"/></svg>Try demo</button>
+    </div>
+   </div>
+   <section class="bound cards" id="features" aria-label="Explore features">
+    <button class="glass feature" data-demo="0">
+     <span class="gem"><svg><use href="#papers"/></svg></span><svg class="arrow"><use href="#up"/></svg>
+     <strong>Compare papers</strong><span>Compare methods and results side by side.</span>
+    </button>
+    <button class="glass feature" data-demo="1">
+     <span class="gem"><svg><use href="#gaps"/></svg></span><svg class="arrow"><use href="#up"/></svg>
+     <strong>Research gaps</strong><span>Turn recurring limitations into questions worth exploring.</span>
+    </button>
+    <button class="glass feature" data-demo="2">
+     <span class="gem"><svg><use href="#graph"/></svg></span><svg class="arrow"><use href="#up"/></svg>
+     <strong>Knowledge graph</strong><span>See how papers connect through shared methods and datasets.</span>
+    </button>
+   </section>
+  </div>
+  <section id="guide" class="bound reveal">
+   <div><span class="kicker">How it works</span><h2>From papers to<br><em>possibilities.</em></h2>
+   <button class="pill primary" data-open="Upload papers">Start a review <svg><use href="#up"/></svg></button></div>
+   <ol>
+    <li><strong>Build a collection</strong><p>Add two or more PDFs on the same topic. Review the file list before you start.</p></li>
+    <li><strong>Look for patterns</strong><p>Compare the studies side by side. Use the graph to spot methods and datasets they share.</p></li>
+    <li><strong>Check the evidence</strong><p>Open a gap to see its sources. Check the original papers and the wider literature before claiming a new discovery.</p></li>
+   </ol>
+  </section>
+  <footer class="bound"><button class="brand" data-to="top">{{mark}}<span>ResearchLens <b>AI</b></span></button><button data-to="top">Back to top ↑</button></footer>
+  <dialog aria-labelledby="demo-title">
+   <button class="close glass" aria-label="Close"><svg><use href="#close"/></svg></button>
+   <div id="sample">
+    <span class="kicker">Sample collection · 3 papers</span><h2 id="demo-title">Plant disease detection</h2>
+    <div class="tabs glass" role="group" aria-label="Demo views"><button data-demo="0">Compare</button><button data-demo="1">Research gaps</button><button data-demo="2">Graph</button></div>
+    <article>
+     <h3>How did the studies differ?</h3>
+     <table><thead><tr><th>Paper</th><th>Method</th><th>Dataset</th><th>Accuracy</th></tr></thead>
+     <tbody><tr><th>P1</th><td>CNN</td><td>PlantVillage</td><td>95%</td></tr><tr><th>P2</th><td>MobileNet</td><td>PlantVillage</td><td>91%</td></tr><tr><th>P3</th><td>ResNet</td><td>Custom farm</td><td>94%</td></tr></tbody></table>
+     <p>The datasets differ, so accuracy alone cannot tell us which method works best.</p>
+    </article>
+    <article>
+     <h3>Can these models run on a phone?</h3>
+     <p>Two sample studies flag a lack of mobile support. Their summaries describe the same limitation in different words.</p>
+     <blockquote><b>P1</b> No mobile deployment</blockquote><blockquote><b>P3</b> Absence of mobile application support</blockquote>
+     <small>This question comes from the sample collection. It may already be answered elsewhere.</small>
+    </article>
+    <article>
+     <svg viewBox="0 0 460 190" class="net" role="img" aria-label="P1 uses CNN and P2 uses MobileNet on PlantVillage. P3 uses ResNet on custom farm data.">
+      <g stroke="#91a0e7" stroke-width="2" fill="none"><path d="M90 34H230L380 65 230 95H90M90 156H380"/></g>
+      <g fill="#4b56d5"><circle cx="230" cy="34" r="21"/><circle cx="230" cy="95" r="21"/><circle cx="230" cy="156" r="21"/></g>
+      <g fill="#fff" text-anchor="middle" font-size="15"><text x="230" y="39">P1</text><text x="230" y="100">P2</text><text x="230" y="161">P3</text></g>
+      <g fill="#e7ddff"><rect x="9" y="13" width="124" height="42" rx="18"/><rect x="9" y="74" width="124" height="42" rx="18"/><rect x="9" y="135" width="124" height="42" rx="18"/></g>
+      <g fill="#c5f2f3"><rect x="322" y="44" width="132" height="42" rx="18"/><rect x="322" y="135" width="132" height="42" rx="18"/></g>
+      <g fill="#1e2960" text-anchor="middle" font-size="16"><text x="71" y="39">CNN</text><text x="71" y="100">MobileNet</text><text x="71" y="161">ResNet</text><text x="388" y="70">PlantVillage</text><text x="388" y="161">Custom farm</text></g>
+     </svg>
+     <p>P1 and P2 use the same dataset. P3 tests a different method with farm data.</p>
+    </article>
+    <button class="primary pill" data-open="Upload papers">Upload your papers <svg><use href="#up"/></svg></button>
+   </div>
+   <div id="launch" hidden><span class="kicker">Design preview</span><h2>Open the full app</h2>
+    <p>PDF uploads and analysis run in the Streamlit app. Extract ResearchLens-Glass.zip and double-click <b>Start ResearchLens.bat</b> on Windows.</p>
+    <p>Already running? Open the local workspace and choose Upload papers.</p>
+    <a class="primary pill" href="http://localhost:8501/" target="_blank" rel="noopener">Open local app ↗</a>
+   </div>
+  </dialog>
+</div>

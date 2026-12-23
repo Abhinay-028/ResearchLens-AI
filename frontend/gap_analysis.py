@@ -4,10 +4,10 @@ import streamlit as st
 
 from frontend.data_store import collection_hash, navigate
 
-
 # =====================================
 # EVIDENCE DISPLAY
 # =====================================
+
 
 def render_evidence(items, result):
 
@@ -27,9 +27,7 @@ def render_evidence(items, result):
 
     if not valid_items:
 
-        st.info(
-            "No supporting passages are available."
-        )
+        st.info("No supporting passages are available.")
 
         return
 
@@ -39,17 +37,11 @@ def render_evidence(items, result):
 
         page = item.get("page")
 
-        section = item.get("section") or item.get(
-            "field", ""
-        )
+        section = item.get("section") or item.get("field", "")
 
         source_type = item.get("source_type", "")
 
-        passage = (
-            item.get("text")
-            or item.get("passage")
-            or ""
-        )
+        passage = item.get("text") or item.get("passage") or ""
 
         with st.container(border=True):
 
@@ -66,8 +58,7 @@ def render_evidence(items, result):
             if source_type == "extracted_summary":
 
                 st.caption(
-                    "Extracted summary — not a verified "
-                    "verbatim PDF quotation."
+                    "Extracted summary — not a verified " "verbatim PDF quotation."
                 )
 
             elif page is not None:
@@ -78,123 +69,59 @@ def render_evidence(items, result):
 
                 st.caption("Source page unavailable")
 
-            st.write(
-                passage or "Passage unavailable"
-            )
+            st.write(passage or "Passage unavailable")
 
 
 # =====================================
 # RESEARCH GAP CARDS
 # =====================================
 
+
 def render_gaps(result, papers):
 
     gaps = result.get("gaps", [])
 
-    st.subheader("Potential research directions")
-
-    st.caption(
-        "Generated from limitations and underrepresented "
-        "aspects within the supplied research collection."
-    )
-
     if not gaps:
 
-        st.info(
-            "The current analysis did not identify "
-            "any potential research gaps."
-        )
+        st.info("The current analysis did not identify " "any potential research gaps.")
 
         return
 
     for index, gap in enumerate(gaps, start=1):
 
-        with st.container(border=True):
+        with st.container(key=f"panel_gap_{index}"):
 
-            st.caption(
-                f"RESEARCH GAP {index}"
-            )
+            st.caption(f"POTENTIAL GAP  ·  {index:02}")
 
-            st.markdown(
-                f"### {gap.get('title', 'Potential gap')}"
-            )
+            st.markdown(f"### {gap.get('title', 'Potential gap')}")
 
-            st.write(
-                gap.get(
-                    "explanation",
-                    "No explanation available."
-                )
-            )
+            st.write(gap.get("explanation", "No explanation available."))
 
-            supporting_papers = (
-                gap.get("supporting_papers") or []
-            )
-
-            a, b = st.columns(2)
-
-            a.metric(
-                "Supporting papers",
-                len(set(supporting_papers))
-            )
-
-            b.metric(
-                "Collection size",
-                gap.get("papers_analyzed", len(papers))
-            )
+            supporting_papers = gap.get("supporting_papers") or []
 
             if supporting_papers:
 
-                st.caption(
-                    "Supporting paper IDs: "
-                    + ", ".join(supporting_papers)
-                )
+                st.caption("Supporting paper IDs: " + ", ".join(supporting_papers))
 
-            st.markdown(
-                "**Suggested research question**"
-            )
+            st.markdown("**Suggested research question**")
 
-            st.info(
-                gap.get("research_question")
-                or "No research question generated."
-            )
+            st.info(gap.get("research_question") or "No research question generated.")
 
-            evidence_items = (
-                gap.get("evidence")
-                or gap.get("evidence_ids")
-                or []
-            )
+            evidence_items = gap.get("evidence") or gap.get("evidence_ids") or []
 
             with st.expander("View supporting evidence"):
 
-                render_evidence(
-                    evidence_items,
-                    result
-                )
-
-            st.markdown(
-                "**Collection limitations**"
-            )
-
-            st.caption(
-                gap.get("collection_limitations")
-                or "Limited to the supplied papers."
-            )
-
-            st.warning(
-                "Potential research gap, not a "
-                "scientifically validated discovery."
-            )
+                render_evidence(evidence_items, result)
 
 
 # =====================================
 # NORMALIZE COVERAGE STATUS
 # =====================================
 
+
 def normalize_status(status):
 
-    value = str(
-        status or ""
-    ).strip().lower()
+    value = str(status or "").strip().lower()
 
     value = value.replace("_", " ")
     value = value.replace("-", " ")
@@ -212,6 +139,7 @@ def normalize_status(status):
 # COVERAGE MATRIX
 # =====================================
 
+
 def render_coverage_matrix(result, papers):
 
     st.subheader("Research coverage matrix")
@@ -225,82 +153,28 @@ def render_coverage_matrix(result, papers):
 
     if not aspects:
 
-        st.info(
-            "Coverage information is unavailable "
-            "for this analysis."
-        )
+        st.info("Coverage information is unavailable " "for this analysis.")
 
         return
 
     paper_ids = result.get("paper_ids") or [
-
-        paper.get("paper_id", f"P{index + 1}")
-
-        for index, paper in enumerate(papers)
+        paper.get("paper_id", f"P{index + 1}") for index, paper in enumerate(papers)
     ]
 
     # Color definitions
 
     colors = {
-        "Reported": {
-            "background": "#DCFCE7",
-            "text": "#166534"
-        },
-
-        "Not Addressed": {
-            "background": "#FEE2E2",
-            "text": "#991B1B"
-        },
-
-        "Unclear": {
-            "background": "#FEF3C7",
-            "text": "#92400E"
-        }
+        "Reported": {"background": "#DCFCE7", "text": "#166534"},
+        "Not Addressed": {"background": "#FEE2E2", "text": "#991B1B"},
+        "Unclear": {"background": "#FEF3C7", "text": "#92400E"},
     }
-
-    # Matrix legend
-
-    st.html("""
-    <div style="
-        display:flex;
-        gap:12px;
-        flex-wrap:wrap;
-        margin:15px 0 25px;
-    ">
-
-        <span style="
-            background:#DCFCE7;
-            color:#166534;
-            padding:8px 14px;
-            border-radius:8px;
-            font-weight:600;
-        ">Reported</span>
-
-        <span style="
-            background:#FEE2E2;
-            color:#991B1B;
-            padding:8px 14px;
-            border-radius:8px;
-            font-weight:600;
-        ">Not Addressed</span>
-
-        <span style="
-            background:#FEF3C7;
-            color:#92400E;
-            padding:8px 14px;
-            border-radius:8px;
-            font-weight:600;
-        ">Unclear</span>
-
-    </div>
-    """)
 
     # Generate matrix as HTML
 
     table = """
     <div style="
         overflow-x:auto;
-        background:white;
+        background:#ffffffaa;
         border:1px solid #E5E7F1;
         border-radius:16px;
         padding:15px;
@@ -318,10 +192,10 @@ def render_coverage_matrix(result, papers):
     <tr>
 
     <th style="
-        background:#171C38;
+        background:#323e79;
         color:white;
         padding:14px;
-        border-radius:6px;
+        border-radius:12px;
         text-align:left;
     ">Research aspect</th>
     """
@@ -332,10 +206,10 @@ def render_coverage_matrix(result, papers):
 
         table += f"""
         <th style="
-            background:#171C38;
+            background:#323e79;
             color:white;
             padding:14px;
-            border-radius:6px;
+            border-radius:12px;
         ">{safe_id}</th>
         """
 
@@ -347,19 +221,12 @@ def render_coverage_matrix(result, papers):
 
     for aspect in aspects:
 
-        aspect_name = html.escape(
-            str(aspect.get("aspect", "Unknown aspect"))
-        )
+        aspect_name = html.escape(str(aspect.get("aspect", "Unknown aspect")))
 
         coverage = aspect.get("coverage") or []
 
         coverage_map = {
-
-            item.get("paper_id"): item
-
-            for item in coverage
-
-            if isinstance(item, dict)
+            item.get("paper_id"): item for item in coverage if isinstance(item, dict)
         }
 
         table += f"""
@@ -370,7 +237,7 @@ def render_coverage_matrix(result, papers):
             background:#F4F5FA;
             color:#19213D;
             padding:15px;
-            border-radius:6px;
+            border-radius:12px;
             font-weight:600;
         ">{aspect_name}</td>
         """
@@ -379,9 +246,7 @@ def render_coverage_matrix(result, papers):
 
             item = coverage_map.get(paper_id, {})
 
-            status = normalize_status(
-                item.get("status")
-            )
+            status = normalize_status(item.get("status"))
 
             if status == "Reported":
                 reported_count += 1
@@ -399,7 +264,7 @@ def render_coverage_matrix(result, papers):
                 background:{color['background']};
                 color:{color['text']};
                 padding:16px;
-                border-radius:6px;
+                border-radius:12px;
                 font-weight:600;
                 min-width:105px;
             ">{status}</td>
@@ -415,20 +280,11 @@ def render_coverage_matrix(result, papers):
 
     a, b, c = st.columns(3)
 
-    a.metric(
-        "Reported assessments",
-        reported_count
-    )
+    a.metric("Reported assessments", reported_count)
 
-    b.metric(
-        "Not addressed assessments",
-        not_addressed_count
-    )
+    b.metric("Not addressed assessments", not_addressed_count)
 
-    c.metric(
-        "Unclear assessments",
-        unclear_count
-    )
+    c.metric("Unclear assessments", unclear_count)
 
     st.markdown("**Understanding the classifications**")
 
@@ -451,9 +307,7 @@ def render_coverage_matrix(result, papers):
 
     for aspect in aspects:
 
-        name = aspect.get(
-            "aspect", "Research aspect"
-        )
+        name = aspect.get("aspect", "Research aspect")
 
         with st.expander(name):
 
@@ -481,14 +335,11 @@ def render_coverage_matrix(result, papers):
                 )
 
                 st.write(
-                    assessment.get("reason")
-                    or "No additional explanation available."
+                    assessment.get("reason") or "No additional explanation available."
                 )
 
                 items = (
-                    assessment.get("evidence")
-                    or assessment.get("evidence_ids")
-                    or []
+                    assessment.get("evidence") or assessment.get("evidence_ids") or []
                 )
 
                 if items:
@@ -502,97 +353,61 @@ def render_coverage_matrix(result, papers):
 # MAIN GAP ANALYSIS PAGE
 # =====================================
 
+
 def render_gap_analysis(papers):
 
-    st.title("Research gap intelligence")
+    st.title("Research gaps")
 
     st.caption(
-        "Explore potential research directions and "
-        "underrepresented aspects within your collection."
+        "These suggestions reflect your collection only. Check the wider literature before claiming a new discovery."
     )
 
     if len(papers) < 2:
 
         st.info(
-            "Upload at least two research papers "
-            "to begin comparative gap analysis."
+            "Upload at least two research papers " "to begin comparative gap analysis."
         )
 
         return
 
     result = st.session_state.get("rl_analysis")
 
-    valid_analysis = (
-
-        result is not None
-
-        and st.session_state.get("rl_analysis_hash")
-        == collection_hash(papers)
-
-    )
+    valid_analysis = result is not None and st.session_state.get(
+        "rl_analysis_hash"
+    ) == collection_hash(papers)
 
     if not valid_analysis:
 
         st.info(
-            "Run AI Analysis from the dashboard "
+            "Run analysis from Overview "
             "to generate research gaps and "
             "the coverage matrix."
         )
 
         st.button(
-            "Go to AI Analysis",
-            type="primary",
-            on_click=navigate,
-            args=("Dashboard",)
+            "Open overview", type="primary", on_click=navigate, args=("Dashboard",)
         )
 
         return
-
-    # Scope of research
-
-    st.info(
-        f"Analysis is scoped to {len(papers)} uploaded "
-        "papers. Suggested gaps are not scientifically "
-        "validated discoveries."
-    )
 
     # Summary cards
 
     a, b, c = st.columns(3)
 
-    a.metric(
-        "Papers analyzed",
-        result.get("papers_analyzed", len(papers))
-    )
+    a.metric("Papers analyzed", result.get("papers_analyzed", len(papers)))
 
-    b.metric(
-        "Potential gaps",
-        len(result.get("gaps") or [])
-    )
+    b.metric("Potential gaps", len(result.get("gaps") or []))
 
-    c.metric(
-        "Coverage aspects",
-        len(result.get("aspects") or [])
-    )
+    c.metric("Coverage aspects", len(result.get("aspects") or []))
 
-    st.caption(
-        "Analysis mode: "
-        + str(result.get("analysis_mode", "Unknown"))
-    )
-
-    if result.get("warning"):
-
-        st.warning(result["warning"])
+    if result.get("analysis_mode") == "local_fallback":
+        st.caption("Local analysis · " + str(result.get("model_used", "")))
+    elif result.get("warning"):
+        st.caption(result["warning"])
 
     # Navigation tabs
 
-    gaps_tab, coverage_tab = st.tabs([
-
-        "Research gaps",
-
-        "Coverage matrix"
-
-    ])
+    gaps_tab, coverage_tab = st.tabs(["Research gaps", "Coverage matrix"])
 
     with gaps_tab:
 

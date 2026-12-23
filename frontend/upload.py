@@ -1,9 +1,7 @@
 import os
 
-import pandas as pd
 import streamlit as st
 
-from analysis_engine import analyze_papers
 from extractor import (
     compute_sha256,
     export_papers_json,
@@ -31,7 +29,9 @@ def _stage_new_files(uploaded_files: list, existing_papers: list) -> tuple[int, 
     staged = st.session_state["rl_staged_pdfs"]
     staged_hashes = {item["sha256"] for item in staged}
     existing_hashes = {
-        str(paper["content_hash"]) for paper in existing_papers if paper.get("content_hash")
+        str(paper["content_hash"])
+        for paper in existing_papers
+        if paper.get("content_hash")
     }
 
     added = 0
@@ -42,14 +42,16 @@ def _stage_new_files(uploaded_files: list, existing_papers: list) -> tuple[int, 
         if digest and digest in staged_hashes:
             duplicates += 1
             continue
-        staged.append({
-            "id": f"{digest[:10]}_{len(staged)}_{f.name}",
-            "name": f.name,
-            "size": len(data),
-            "sha256": digest,
-            "data": data,
-            "matches_existing": bool(digest and digest in existing_hashes),
-        })
+        staged.append(
+            {
+                "id": f"{digest[:10]}_{len(staged)}_{f.name}",
+                "name": f.name,
+                "size": len(data),
+                "sha256": digest,
+                "data": data,
+                "matches_existing": bool(digest and digest in existing_hashes),
+            }
+        )
         if digest:
             staged_hashes.add(digest)
         added += 1
@@ -71,137 +73,110 @@ def render_upload(papers: list) -> None:
     _init_queue_state()
 
     st.title("Upload papers")
-    st.caption(
-        "Upload two or more PDFs together, add more files separately, remove individual "
-        "entries, and extract & analyze the full collection."
-    )
-
-    # OCR engine status banner
-    tess = find_tesseract()
-    if tess["available"] and tess["has_eng"]:
-        st.success(
-            f"OCR ready — {tess['version'] or 'Tesseract detected'} (`eng.traineddata` available) "
-            "for scanned and mixed PDFs."
+    st.caption("Add PDFs together or in batches. Comparison needs at least two papers.")
+    if st.session_state.pop("show_success", False):
+        st.success(f"Saved {len(papers)} papers in this collection.")
+        st.button(
+            "View results" if st.session_state.get("rl_analysis") else "Open overview",
+            type="primary",
+            on_click=navigate,
+            args=("Dashboard",),
         )
-    else:
-        st.info(
-            "Digital PDFs extract cleanly via PyMuPDF. "
-            f"OCR status: {tess['error'] or 'Tesseract not installed'} — scanned image pages "
-            "will be flagged instead of failing the batch."
-        )
-
-    # Multi-file picker + persistent Add button
-    with st.container(border=True):
-        st.subheader("1. Select PDFs")
+    with st.container(key="panel_files"):
         uploader_key = f"pdf_uploader_{st.session_state['rl_uploader_version']}"
         picked = st.file_uploader(
-            "Drop one or more PDF files (supports 2, 3, 5+ papers)",
+            "Choose PDFs",
             type=["pdf"],
             accept_multiple_files=True,
             key=uploader_key,
-            help="Select multiple files at once or add additional batches separately below.",
+            label_visibility="collapsed",
         )
-
-        if st.button(
-            "Add selected PDFs to queue",
-            disabled=not picked,
-            width="stretch",
-            key="stage_selected_pdfs",
-        ):
-            added, dupes = _stage_new_files(list(picked or []), papers)
-            st.session_state["rl_uploader_version"] += 1
-            if added:
-                st.toast(f"Added {added} PDF(s) to queue.")
-            if dupes:
-                st.warning(f"Skipped {dupes} duplicate PDF(s) already in the queue.")
+        if picked:
+            added, skipped = _stage_new_files(picked, papers)
+            st.session_state.rl_uploader_version += 1
+            if skipped:
+                st.session_state.duplicate_notice = skipped
             st.rerun()
-
-    # Persistent queue table with per-file remove controls
-    staged = st.session_state["rl_staged_pdfs"]
-    with st.container(border=True):
-        head_col, clear_col = st.columns([3, 1])
-        with head_col:
-            st.subheader(f"2. Staged collection ({len(staged)} file{'s' if len(staged) != 1 else ''})")
-        with clear_col:
-            st.button(
-                "Clear queue",
-                disabled=not staged,
-                on_click=_clear_staged_files,
-                width="stretch",
-                key="clear_pdf_queue",
-            )
-
-        if not staged:
-            st.caption(
-                "No PDFs queued yet. Select files above and click **Add selected PDFs to queue**."
-            )
-        else:
-            existing_hashes = {
-                str(p["content_hash"]) for p in papers if p.get("content_hash")
-            }
+        if skipped := st.session_state.pop("duplicate_notice", 0):
+            st.caption(f"Skipped {skipped} duplicate file(s).")
+        staged = st.session_state.rl_staged_pdfs
+        if staged:
+            a, b = st.columns([3, 1])
+            a.subheader(f"Selected files · {len(staged)}")
+            b.button("Clear all", on_click=_clear_staged_files, width="stretch")
             for idx, item in enumerate(staged):
-                c_name, c_size, c_hash, c_flag, c_btn = st.columns([4, 1.3, 1.5, 2, 1])
-                c_name.markdown(f"**{item['name']}**")
-                c_size.caption(_size_label(item["size"]))
-                c_hash.caption(f"`{item['sha256'][:10]}`" if item["sha256"] else "`empty`")
-                if item["sha256"] and item["sha256"] in existing_hashes:
-                    c_flag.caption("Already in collection")
-                elif item["size"] == 0:
-                    c_flag.caption("Empty (0 bytes)")
-                else:
-                    c_flag.caption("Ready")
-                c_btn.button(
+                a, b = st.columns([5, 1], vertical_alignment="center")
+                a.text(item["name"])
+                status = " · Already saved" if item["matches_existing"] else ""
+                a.caption(_size_label(item["size"]) + status)
+                b.button(
                     "Remove",
-                    key=f"remove_staged_{idx}_{item['sha256'][:8]}",
+                    key=f"remove_{idx}",
                     on_click=_remove_staged_file,
                     args=(idx,),
-                    width="stretch",
                 )
+        else:
+            st.caption("Files you choose will appear here before extraction.")
 
-    # Extraction options & execution
-    with st.container(border=True):
-        st.subheader("3. Extract & analyze")
-        opt1, opt2, opt3 = st.columns(3)
-        with opt1:
+    with st.container(key="panel_review"):
+        st.subheader("Review settings")
+        if papers:
             mode = st.radio(
                 "Collection mode",
-                ["Replace collection", "Append to existing"],
+                ["Append to existing", "Replace collection"],
                 index=0,
+                horizontal=True,
                 key="upload_collection_mode",
             )
-        with opt2:
+            if mode == "Replace collection":
+                st.warning(
+                    f"This replaces all {len(papers)} saved papers after successful extraction."
+                )
+            else:
+                st.caption(
+                    f"New papers will be added to your {len(papers)} saved papers."
+                )
+        else:
+            mode = "Replace collection"
+        with st.expander("OCR and analysis options"):
+            tess = find_tesseract()
+            if tess["available"] and tess["has_eng"]:
+                st.caption("English OCR is available for scanned pages.")
+            else:
+                st.caption("English OCR is unavailable. Scanned pages will be flagged.")
             enable_ocr = st.checkbox(
-                "Enable OCR for scanned/mixed pages",
-                value=True,
-                key="upload_enable_ocr",
+                "Read scanned pages with OCR", value=True, key="upload_enable_ocr"
             )
-        with opt3:
             run_analysis_after = st.checkbox(
-                "Run AI analysis after extraction",
-                value=True,
-                key="upload_run_analysis",
+                "Analyze after extraction", value=True, key="upload_run_analysis"
             )
-
+            st.caption(
+                "Configure Gemini in Overview. When enabled, paper content may be sent to Gemini."
+            )
         action_col, export_col = st.columns([2, 1])
+        estimated = len(staged) + (len(papers) if mode == "Append to existing" else 0)
         with action_col:
             extract_clicked = st.button(
-                "Extract staged PDFs",
+                (
+                    "Extract and analyze"
+                    if run_analysis_after and estimated >= 2
+                    else "Extract papers"
+                ),
                 type="primary",
                 disabled=not staged,
                 width="stretch",
                 key="extract_papers",
+                icon=":material/auto_awesome:",
             )
         with export_col:
             st.download_button(
-                "Export current papers.json",
+                "Export saved papers",
                 data=export_papers_json(papers),
                 file_name="papers.json",
                 mime="application/json",
                 disabled=not papers,
                 width="stretch",
-                key="export_papers_json_btn",
             )
-
         if extract_clicked:
             _run_extraction(
                 staged_files=staged,
@@ -210,11 +185,15 @@ def render_upload(papers: list) -> None:
                 run_analysis_after=run_analysis_after,
             )
 
+    if err := st.session_state.pop("analysis_error", None):
+        st.error(err)
     # Last extraction report
     report = st.session_state.get("rl_extraction_report")
     if report:
-        with st.container(border=True):
+        with st.container(key="panel_report"):
             st.subheader("Last extraction report")
+            import pandas as pd
+
             df = pd.DataFrame(report)
             st.dataframe(df, hide_index=True, width="stretch")
 
@@ -251,9 +230,7 @@ def _run_extraction(
     run_analysis_after: bool,
 ) -> None:
     api_key = (
-        st.session_state.get("gemini_api_key")
-        or os.getenv("GEMINI_API_KEY")
-        or None
+        st.session_state.get("gemini_api_key") or os.getenv("GEMINI_API_KEY") or None
     )
     with st.spinner(f"Extracting {len(staged_files)} PDF(s)..."):
         new_papers, report = extract_batch(
@@ -274,6 +251,7 @@ def _run_extraction(
         return
 
     save_papers(combined)
+    st.session_state.show_success = True
     st.session_state["rl_staged_pdfs"] = []
     st.session_state.pop("rl_analysis", None)
     st.session_state.pop("rl_analysis_hash", None)
@@ -281,11 +259,15 @@ def _run_extraction(
     if run_analysis_after and len(combined) >= 2:
         with st.spinner("Running comparative AI analysis on the full collection..."):
             try:
+                from analysis_engine import analyze_papers
+
                 analysis = analyze_papers(combined, api_key=api_key)
                 st.session_state["rl_analysis"] = analysis
                 st.session_state["rl_analysis_hash"] = collection_hash(combined)
             except Exception as exc:
-                st.error(f"Extraction succeeded, but analysis failed: {exc}")
+                st.session_state.analysis_error = (
+                    f"Extraction succeeded, but analysis failed: {exc}"
+                )
 
-    st.toast(f"Saved {len(combined)} paper(s) to data/papers.json.")
+    st.toast(f"Saved {len(combined)} papers.")
     st.rerun()

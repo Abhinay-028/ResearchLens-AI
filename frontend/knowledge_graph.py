@@ -1,15 +1,13 @@
-import networkx as nx
-import plotly.graph_objects as go
 import streamlit as st
 
 NODE_COLORS = {
-    "Paper": "#0E2744",
-    "Methodology": "#0F7A4A",
-    "Dataset": "#B45309",
+    "Paper": "#375be4",
+    "Methodology": "#8b54e0",
+    "Dataset": "#06899e",
 }
 
 
-def _short_label(text: str, limit: int = 34) -> str:
+def _short_label(text: str, limit: int = 20) -> str:
     clean = " ".join(str(text).split())
     return clean if len(clean) <= limit else clean[: limit - 1] + "…"
 
@@ -17,19 +15,27 @@ def _short_label(text: str, limit: int = 34) -> str:
 def render_knowledge_graph(papers: list) -> None:
     st.title("Knowledge graph")
     st.caption(
-        "Each paper links to its methodology and its dataset. Hover over any node for the full description."
+        "Each paper links to its methodology and its dataset. Hover or tap a node to see its details."
     )
 
     if not papers:
         st.info("Load papers to draw the graph.")
         return
 
+    import networkx as nx
+    import plotly.graph_objects as go
+
     graph = nx.Graph()
     for paper in papers:
         paper_id = paper.get("paper_id") or "P?"
         title = paper.get("title") or "Untitled"
-        method = str(paper.get("methodology") or "Unknown method").strip() or "Unknown method"
-        dataset = str(paper.get("dataset") or "Unknown dataset").strip() or "Unknown dataset"
+        method = (
+            str(paper.get("methodology") or "Unknown method").strip()
+            or "Unknown method"
+        )
+        dataset = (
+            str(paper.get("dataset") or "Unknown dataset").strip() or "Unknown dataset"
+        )
         method_id = f"method::{method}"
         dataset_id = f"dataset::{dataset}"
 
@@ -81,7 +87,11 @@ def render_knowledge_graph(papers: list) -> None:
             x, y = positions[node]
             xs.append(x)
             ys.append(y)
-            labels.append(attrs["label"])
+            labels.append(
+                attrs["label"]
+                if node_type == "Paper"
+                else _short_label(attrs["label"], 12)
+            )
             hovers.append(attrs["hover"])
         traces.append(
             go.Scatter(
@@ -91,11 +101,12 @@ def render_knowledge_graph(papers: list) -> None:
                 name=node_type,
                 text=labels,
                 textposition="top center",
+                cliponaxis=False,
                 textfont=dict(size=12, color="#0B1220"),
                 hovertext=hovers,
                 hoverinfo="text",
                 marker=dict(
-                    size=22,
+                    size=27,
                     color=color,
                     line=dict(width=1.5, color="#F7F9FC"),
                 ),
@@ -108,8 +119,9 @@ def render_knowledge_graph(papers: list) -> None:
             showlegend=True,
             legend=dict(orientation="h", yanchor="bottom", y=1.02, x=0),
             hovermode="closest",
-            margin=dict(l=8, r=8, t=36, b=8),
-            height=560,
+            margin=dict(l=22, r=22, t=50, b=14),
+            height=480,
+            font=dict(family="Lens, sans-serif", color="#344371"),
             paper_bgcolor="rgba(0,0,0,0)",
             plot_bgcolor="rgba(0,0,0,0)",
             xaxis=dict(showgrid=False, zeroline=False, showticklabels=False),
@@ -117,15 +129,18 @@ def render_knowledge_graph(papers: list) -> None:
         ),
     )
 
-    with st.container(border=True):
+    figure.update_xaxes(range=[-1.42, 1.42])
+    figure.update_yaxes(range=[-1.23, 1.25])
+    with st.container(key="panel_graph"):
         st.subheader("Papers, methods, and datasets")
         st.plotly_chart(
             figure,
             width="stretch",
-            theme="streamlit",
+            theme=None,
+            config={"displayModeBar": False, "scrollZoom": False},
         )
 
     c1, c2, c3 = st.columns(3)
-    c1.metric("Nodes", graph.number_of_nodes(), border=True)
-    c2.metric("Links", graph.number_of_edges(), border=True)
-    c3.metric("Papers mapped", len(papers), border=True)
+    c1.metric("Nodes", graph.number_of_nodes(), border=False)
+    c2.metric("Links", graph.number_of_edges(), border=False)
+    c3.metric("Papers mapped", len(papers), border=False)

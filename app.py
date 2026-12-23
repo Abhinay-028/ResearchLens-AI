@@ -1,479 +1,131 @@
+"""ResearchLens — Streamlit entry point."""
+
 import base64
 import streamlit as st
+from frontend.data_store import CSS_PATH, load_papers, navigate
 
-from frontend.comparison import render_comparison
-from frontend.dashboard import render_dashboard
-from frontend.data_store import CSS_PATH, load_papers
-from frontend.gap_analysis import render_gap_analysis
-from frontend.knowledge_graph import render_knowledge_graph
-from frontend.upload import render_upload
-
-
-# =====================================
-# APPLICATION CONFIGURATION
-# =====================================
-
+ASSETS = CSS_PATH.parent
 st.set_page_config(
     page_title="ResearchLens AI",
-    page_icon=":material/search:",
+    page_icon=str(ASSETS / "mark.svg"),
     layout="wide",
-    initial_sidebar_state="expanded"
+    initial_sidebar_state="auto",
 )
 
-if CSS_PATH.exists():
-    st.html(CSS_PATH)
+
+def read(name):
+    return (ASSETS / name).read_text(encoding="utf-8")
 
 
-PAGES = {
-    "Dashboard": render_dashboard,
-    "Upload papers": render_upload,
-    "Compare papers": render_comparison,
-    "Gap analysis": render_gap_analysis,
-    "Knowledge graph": render_knowledge_graph
-}
+def data(name, mime):
+    encoded = base64.b64encode((ASSETS / name).read_bytes()).decode("ascii")
+    return f"data:{mime};base64,{encoded}"
 
 
-NAV_LABELS = {
-    "Dashboard": ":material/dashboard: Overview",
-    "Upload papers": ":material/upload_file: Upload papers",
-    "Compare papers": ":material/compare_arrows: Compare papers",
-    "Gap analysis": ":material/query_stats: Research gaps",
-    "Knowledge graph": ":material/hub: Knowledge graph"
-}
+def logo():
+    return read("mark.svg")
 
-
-if "current_page" not in st.session_state:
-    st.session_state.current_page = "Home"
-
-
-def navigate(page):
-    st.session_state.current_page = page
-
-
-# =====================================
-# BRAND LOGO
-# =====================================
-
-def show_logo():
-
-    st.html("""
-    <div class="rl-brand">
-
-        <div class="rl-logo">
-            <span></span>
-        </div>
-
-        <div class="rl-brand-name">
-            ResearchLens <b>AI</b>
-        </div>
-
-    </div>
-    """)
-
-
-# =====================================
-# HOME PAGE
-# =====================================
 
 def render_home():
-
-    # Navigation header
-
-    with st.container(key="landing_header"):
-
-        brand, how, explore = st.columns([4, 1, 1])
-
-        with brand:
-            show_logo()
-
-        with how:
-
-            st.button(
-                "How It Works",
-                key="header_how",
-                use_container_width=True,
-                on_click=navigate,
-                args=("How It Works",)
-            )
-
-        with explore:
-
-            st.button(
-                "Start Exploring",
-                key="header_explore",
-                type="primary",
-                use_container_width=True,
-                on_click=navigate,
-                args=("Dashboard",)
-            )
-
-    # Load hero background image
-
-    image_path = CSS_PATH.parent / "hero.png"
-
-    if image_path.exists():
-
-        encoded_image = base64.b64encode(
-            image_path.read_bytes()
-        ).decode("utf-8")
-
-        st.html(f"""
-        <style>
-
-        .st-key-landing_hero {{
-
-            --hero-image:
-                url("data:image/png;base64,{encoded_image}");
-
-        }}
-
-        </style>
-        """)
-
-    # Full background hero section
-
-    with st.container(key="landing_hero"):
-
-        left, right = st.columns([1, 1])
-
-        with left:
-
-            st.html("""
-            <div class="rl-hero-copy">
-
-                <h1>
-                    Discover what's
-                    <span>missing</span>
-                    in research.
-                </h1>
-
-                <p>
-                    Compare research papers, uncover
-                    meaningful connections and identify
-                    evidence-backed research gaps.
-                </p>
-
-            </div>
-            """)
-
-            button1, button2 = st.columns(2)
-
-            with button1:
-
-                st.button(
-                    "Start Exploring →",
-                    key="hero_explore",
-                    type="primary",
-                    use_container_width=True,
-                    on_click=navigate,
-                    args=("Dashboard",)
-                )
-
-            with button2:
-
-                st.button(
-                    "How It Works",
-                    key="hero_how",
-                    use_container_width=True,
-                    on_click=navigate,
-                    args=("How It Works",)
-                )
-
-    # Feature cards
-
-    st.html("""
-    <section class="rl-features-section">
-
-        <div class="rl-section-heading">
-
-            <h2>Everything you need for deeper research.</h2>
-
-            <p>
-                Spend less time searching through papers
-                and more time understanding them.
-            </p>
-
-        </div>
-
-        <div class="rl-grid">
-
-            <div class="rl-feature">
-
-                <div class="rl-feature-icon">↥</div>
-
-                <h3>Intelligent Extraction</h3>
-
-                <p>
-                    Transform research PDFs into structured
-                    academic information.
-                </p>
-
-            </div>
-
-            <div class="rl-feature">
-
-                <div class="rl-feature-icon">⇄</div>
-
-                <h3>Smart Comparison</h3>
-
-                <p>
-                    Compare methodologies, datasets,
-                    findings and limitations.
-                </p>
-
-            </div>
-
-            <div class="rl-feature">
-
-                <div class="rl-feature-icon">✦</div>
-
-                <h3>Knowledge Discovery</h3>
-
-                <p>
-                    Explore potentially underrepresented
-                    areas across your research collection.
-                </p>
-
-            </div>
-
-            <div class="rl-feature">
-
-                <div class="rl-feature-icon">◎</div>
-
-                <h3>Evidence You Can Trace</h3>
-
-                <p>
-                    Connect supporting passages to
-                    their original PDF pages.
-                </p>
-
-            </div>
-
-        </div>
-
-    </section>
-    """)
-
-    # Final launch workspace section
-
-    with st.container(key="landing_cta"):
-
-        st.html("""
-        <div class="rl-cta-copy">
-
-            <h2>Your next research idea starts here.</h2>
-
-            <p>
-                Begin with your research papers and explore
-                what the collection reveals.
-            </p>
-
-        </div>
-        """)
-
-        left, middle, right = st.columns([1, 1, 1])
-
-        with middle:
-
-            st.button(
-                "Launch Workspace →",
-                key="bottom_launch",
-                type="primary",
-                use_container_width=True,
-                on_click=navigate,
-                args=("Dashboard",)
-            )
-
-    # Footer
-
-    st.html("""
-    <div class="rl-footer">
-
-        <strong>ResearchLens AI</strong>
-
-        <p>Evidence-driven research exploration.</p>
-
-        <small>
-            Research gaps are limited to the supplied
-            collection and are not scientifically
-            validated discoveries.
-        </small>
-
-    </div>
-    """)
-
-
-# =====================================
-# HOW IT WORKS
-# =====================================
-
-def render_how_it_works():
-
-    show_logo()
-
-    st.html("""
-    <div class="rl-how-header">
-
-        <h1>From papers to possibilities.</h1>
-
-        <p>
-            Discover how ResearchLens transforms
-            academic literature into meaningful
-            research insights.
-        </p>
-
-    </div>
-    """)
-
-    steps = [
-
-        (
-            "01",
-            "Upload research papers",
-            "Upload multiple PDFs to create your "
-            "research collection."
+    st.html("""<style>
+      [data-testid="stHeader"],[data-testid="stSidebar"],[data-testid="stSidebarCollapsedControl"]{display:none}
+      [data-testid="stMainBlockContainer"]{max-width:none;padding:0}
+      [data-testid="stMainBlockContainer"] [data-testid="stVerticalBlock"]{gap:0}
+      [data-testid="stMain"]{background:#edf3ff}
+    </style>""")
+    component = st.components.v2.component(
+        "researchlens_landing",
+        html=read("home.html").replace("{{mark}}", logo()),
+        css=read("home.css").replace(
+            "var(--summit)", f'url("{data("summit.webp","image/webp")}")'
         ),
-
-        (
-            "02",
-            "Intelligent extraction",
-            "Extract abstracts, methodologies, "
-            "datasets, results, conclusions and "
-            "supporting passages."
-        ),
-
-        (
-            "03",
-            "Semantic analysis",
-            "Compare meaning using sentence embeddings, "
-            "cosine similarity and contextual AI reasoning."
-        ),
-
-        (
-            "04",
-            "Discover research gaps",
-            "Identify potentially underexplored "
-            "research areas and generate questions "
-            "supported by the supplied evidence."
-        ),
-
-        (
-            "05",
-            "Visualize and explore",
-            "Explore comparative insights, semantic "
-            "similarity, research coverage and "
-            "knowledge relationships."
-        )
-    ]
-
-    for number, title, description in steps:
-
-        st.html(f"""
-        <div class="rl-step">
-
-            <div class="rl-step-number">
-
-                {number}
-
-            </div>
-
-            <div>
-
-                <h3>{title}</h3>
-
-                <p>{description}</p>
-
-            </div>
-
-        </div>
-        """)
-
-    st.info(
-        "ResearchLens suggests potential research "
-        "directions based on the supplied collection. "
-        "It does not establish scientific novelty."
+        js=read("home.js"),
     )
+    result = component(key="home", on_route_change=lambda: None)
+    if result.route in ("Dashboard", "Upload papers"):
+        navigate(result.route)
+        st.rerun()
 
-    left, right = st.columns(2)
 
-    with left:
+def workspace(page):
+    from frontend.comparison import render_comparison
+    from frontend.dashboard import render_dashboard
+    from frontend.gap_analysis import render_gap_analysis
+    from frontend.knowledge_graph import render_knowledge_graph
+    from frontend.upload import render_upload
 
-        st.button(
-            "← Back to Home",
-            use_container_width=True,
-            on_click=navigate,
-            args=("Home",)
+    pages = {
+        "Dashboard": ("Overview", "space_dashboard", render_dashboard),
+        "Upload papers": ("Upload papers", "upload_file", render_upload),
+        "Compare papers": ("Compare papers", "compare_arrows", render_comparison),
+        "Gap analysis": ("Research gaps", "travel_explore", render_gap_analysis),
+        "Knowledge graph": ("Knowledge graph", "hub", render_knowledge_graph),
+    }
+    st.html(
+        "<style>"
+        + read("style.css").replace(
+            "var(--summit)", f'url("{data("summit.webp","image/webp")}")'
         )
-
-    with right:
-
-        st.button(
-            "Launch Workspace →",
-            type="primary",
-            use_container_width=True,
-            on_click=navigate,
-            args=("Dashboard",)
-        )
-
-
-# =====================================
-# WORKSPACE
-# =====================================
-
-def render_workspace():
-
+        + "</style>"
+    )
+    papers = load_papers()
     with st.sidebar:
-
-        show_logo()
-
+        st.html(
+            f"""<div class="rl-brand"><img width="32" height="32" alt="" src="{data('mark.svg','image/svg+xml')}"> <span>ResearchLens <b>AI</b></span></div>"""
+        )
         st.caption("WORKSPACE")
-
-        for page, label in NAV_LABELS.items():
-
+        for key, (label, icon, _) in pages.items():
             st.button(
                 label,
-                key=f"nav_{page}",
-                use_container_width=True,
-                type=(
-                    "primary"
-                    if st.session_state.current_page == page
-                    else "secondary"
-                ),
+                icon=f":material/{icon}:",
+                key="nav_" + key.replace(" ", "_"),
+                width="stretch",
+                type="primary" if page == key else "secondary",
                 on_click=navigate,
-                args=(page,)
+                args=(key,),
             )
-
         st.divider()
-
         st.button(
-            "← Back to Home",
-            use_container_width=True,
+            "Back to home",
+            icon=":material/arrow_back:",
+            width="stretch",
             on_click=navigate,
-            args=("Home",)
+            args=("Home",),
         )
+        st.caption("Analysis reflects only the papers in this collection.")
+    with st.container(key="compact_nav"):
+        route_key = "compact_route_" + page.replace(" ", "_")
+        options = ["Home", *pages]
 
-        st.caption(
-            "Insights are limited to the supplied "
-            "research collection."
+        def switch():
+            navigate(st.session_state[route_key] or page)
+
+        st.selectbox(
+            "Page",
+            options,
+            index=options.index(page),
+            key=route_key,
+            format_func=lambda k: pages[k][0] if k in pages else k,
+            label_visibility="collapsed",
+            on_change=switch,
         )
+    if st.session_state.get("last_view") != page:
+        st.html(
+            "<script>document.querySelector('[data-testid=\"stMain\"]')?.scrollTo(0,0)</script>",
+            unsafe_allow_javascript=True,
+        )
+        st.session_state.last_view = page
+    pages[page][2](papers)
 
-    papers = load_papers()
 
-    PAGES[st.session_state.current_page](papers)
-
-
-# =====================================
-# ROUTING
-# =====================================
-
-if st.session_state.current_page == "Home":
-
+st.html(
+    '<style>@font-face{font-family:Lens;font-weight:100 900;font-display:swap;src:url("'
+    + data("Inter.woff2", "font/woff2")
+    + '") format("woff2")}</style>'
+)
+page = st.session_state.setdefault("current_page", "Home")
+if page == "Home":
+    st.session_state.last_view = "Home"
     render_home()
-
-elif st.session_state.current_page == "How It Works":
-
-    render_how_it_works()
-
 else:
-
-    render_workspace()
+    workspace(page)
