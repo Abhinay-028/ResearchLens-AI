@@ -17,14 +17,14 @@ ResearchLens AI is a Streamlit application for comparing academic PDFs, inspecti
 
 Open the hosted app on Streamlit Community Cloud: **[researchlens-ai-by-abhinay.streamlit.app](https://researchlens-ai-by-abhinay.streamlit.app/)**.
 
-> **Note:** On a hosted instance, `data/papers.json` is shared on disk across users. Use **Try demo** for read-only exploration, or export your papers and analysis after running a session. For private, multi-file collections, run the app locally as a single-user tool.
+> **Note:** Uploaded papers are kept only in your browser session. Export them before closing the tab.
 
 ---
 
 ## Walkthrough
 
 * **Try demo** — Opens a read-only walkthrough of three sample records. Compare the shared dataset, inspect the mobile deployment gap, and explore the links in the knowledge graph without modifying saved papers.
-* **Upload papers** — Accepts one or more PDFs per selection (repeat selection to add another batch). Identical files are skipped in the queue. Uploads append by default when a collection already exists; select **Replace collection** before extraction to work only with the new PDFs. Extracted records persist in `data/papers.json`, so export your current papers before replacing them.
+* **Upload papers** — Accepts one or more PDFs per selection (repeat selection to add another batch). Identical files are skipped in the queue. Uploads append by default when a collection already exists; select **Replace collection** before extraction to work only with the new PDFs. Export your current papers before replacing them. To save to disk when running locally, set `RESEARCHLENS_LOCAL_DISK=1`.
 * **Open workspace** — Displays the saved collection. To reproduce the built-in example using the analysis engine, open **Example collections**, review the replacement warning, load the three plant disease papers, and run analysis. Analysis results stay in the browser session; papers and analysis can be exported separately.
 * **Navigation & Verification** — Use the sidebar (or the dropdown on mobile) to compare papers, inspect gaps and evidence, and explore the knowledge graph. Gaps are scoped to your current collection—always verify automated extractions against the original PDFs.
 
@@ -35,7 +35,7 @@ Open the hosted app on Streamlit Community Cloud: **[researchlens-ai-by-abhinay.
 * **Local-only mode:** Leave the Gemini key blank and do not set `GEMINI_API_KEY`. The engine can fall back to TF-IDF when local embeddings are unavailable.
 * **Gemini API (optional):** When a key is configured, PDF content can be sent to Gemini for enhanced synthesis.
 * **Scanned PDFs:** OCR for scanned pages requires **Tesseract** with English language data installed locally.
-* **Single-user storage:** Because the saved collection is stored on disk (`data/papers.json`), run local instances as a single-user app.
+* **Storage:** Papers are kept in the browser session by default. Set `RESEARCHLENS_LOCAL_DISK=1` to save them to `data/papers.json` for single-user local use.
 
 ---
 
@@ -52,7 +52,7 @@ Open the hosted app on Streamlit Community Cloud: **[researchlens-ai-by-abhinay.
 Clone the repository and move into the project folder:
 
 ```sh
-git clone [https://github.com/Abhinay-028/ResearchLens-AI.git](https://github.com/Abhinay-028/ResearchLens-AI.git)
+git clone https://github.com/Abhinay-028/ResearchLens-AI.git
 cd ResearchLens-AI
 ```
 
