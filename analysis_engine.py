@@ -29,10 +29,7 @@ def load_model():
         return None
 
     try:
-        return SentenceTransformer(
-            "all-MiniLM-L6-v2",
-            local_files_only=True
-        )
+        return SentenceTransformer("all-MiniLM-L6-v2")
     except Exception:
         return None
 
