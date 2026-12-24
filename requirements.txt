@@ -6,3 +6,4 @@ pymupdf
 google-genai
 pydantic
 scikit-learn
+sentence-transformers
