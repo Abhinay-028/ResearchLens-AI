@@ -120,12 +120,6 @@ if (-not (Test-Path (Join-Path $ProjectRoot "data\papers.json"))) {
     }
 }
 
-if ($CheckOnly) {
-    Write-Host ""
-    Write-Host "[DONE] Environment check completed (CheckOnly mode)." -ForegroundColor Cyan
-    exit 0
-}
-
 # 8. Pick first available port starting at PreferredPort
 $Port = $PreferredPort
 for ($i = 0; $i -lt 10; $i++) {
