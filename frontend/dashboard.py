@@ -4,7 +4,13 @@ import os
 import streamlit as st
 
 from extractor import convert_extracted_file, export_papers_json
-from frontend.data_store import ROOT, collection_hash, navigate, save_papers
+from frontend.data_store import (
+    ROOT,
+    clear_papers,
+    collection_hash,
+    navigate,
+    save_papers,
+)
 
 EXTRACTED_SOURCE = ROOT / "output" / "extracted_papers.json"
 SAMPLE_SOURCE = ROOT / "sample_papers.json"
@@ -37,7 +43,8 @@ def _run_analysis(papers: list) -> bool:
 
 
 def _load_extracted_demo() -> None:
-    papers = convert_extracted_file(EXTRACTED_SOURCE, ROOT / "data" / "papers.json")
+    papers = convert_extracted_file(EXTRACTED_SOURCE, None)
+    save_papers(papers)
     st.session_state.pop("rl_analysis", None)
     st.session_state.pop("rl_analysis_hash", None)
     st.toast(f"Loaded {len(papers)} extracted ResearchGate papers.")
@@ -194,7 +201,7 @@ def render_dashboard(papers: list) -> None:
                     ),
                 },
             )
-            ex1, ex2 = st.columns(2)
+            ex1, ex2, ex3 = st.columns(3)
             ex1.download_button(
                 "Export papers",
                 data=export_papers_json(papers),
@@ -212,16 +219,61 @@ def render_dashboard(papers: list) -> None:
                 disabled=not ready,
                 width="stretch",
             )
+            if ex3.button(
+                "Clear collection",
+                icon=":material/delete:",
+                width="stretch",
+            ):
+                clear_papers()
+                st.toast("Cleared collection.")
+                st.rerun()
         else:
-            st.caption("Your collection is empty.")
+            st.caption(
+                "Your collection is empty. Uploaded papers stay private to your session."
+            )
+
+        st.session_state.setdefault("rl_import_version", 0)
+        with st.expander("Import saved collection (papers.json)"):
+            st.caption(
+                "Load a previously exported papers.json file from your computer into this session."
+            )
+            uploaded_json = st.file_uploader(
+                "Choose papers.json",
+                type=["json"],
+                key=f"import_papers_{st.session_state['rl_import_version']}",
+                label_visibility="collapsed",
+            )
+            if uploaded_json is not None:
+                try:
+                    loaded = json.loads(uploaded_json.getvalue().decode("utf-8"))
+                except (UnicodeDecodeError, json.JSONDecodeError):
+                    st.error(
+                        "Could not parse that file as valid UTF-8 JSON.",
+                        icon=":material/error:",
+                    )
+                else:
+                    if not isinstance(loaded, list) or not all(
+                        isinstance(item, dict) for item in loaded
+                    ):
+                        st.error(
+                            "papers.json must contain a list of paper objects.",
+                            icon=":material/error:",
+                        )
+                    else:
+                        save_papers(loaded)
+                        st.session_state.pop("rl_analysis", None)
+                        st.session_state.pop("rl_analysis_hash", None)
+                        st.session_state["rl_import_version"] += 1
+                        st.toast(f"Imported {len(loaded)} paper(s) into this session.")
+                        st.rerun()
 
     if EXTRACTED_SOURCE.exists() or SAMPLE_SOURCE.exists():
         with st.expander("Example collections"):
             st.caption(
-                "Loading an example replaces the saved papers. Export your collection first if you want to keep it."
+                "Loading an example replaces the papers in your current session. Export your collection first if you want to keep it."
             )
             confirm = (
-                st.checkbox("Replace my saved collection", value=False)
+                st.checkbox("Replace my current collection", value=False)
                 if papers
                 else True
             )
