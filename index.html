@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ResearchLens AI</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Ccircle cx='14' cy='14' r='6' fill='none' stroke='white' stroke-width='2.5'/%3E%3Cpath d='M18.5 18.5L23.5 23.5' stroke='white' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #f4f8fc;
+      --surface: rgba(255, 255, 255, 0.88);
+      --surface-solid: #ffffff;
+      --line: #dbe6f2;
+      --text: #162436;
+      --muted: #5a6d82;
+      --blue: #2563eb;
+      --blue-soft: #e6f0ff;
+      --green: #16a34a;
+      --green-soft: #e8f8ee;
+      --yellow: #b45309;
+      --yellow-soft: #fef6db;
+      --red: #dc2626;
+      --red-soft: #feecec;
+      --radius: 16px;
+      --shadow: 0 10px 30px rgba(22, 36, 54, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 10% 10%, #e1eeff 0%, transparent 45%),
+        radial-gradient(circle at 90% 15%, #e6f9ee 0%, transparent 40%),
+        radial-gradient(circle at 80% 90%, #fff8dc 0%, transparent 45%),
+        var(--bg);
+      min-height: 100vh;
+    }
+
+    .wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.75rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      border: 1px solid var(--line);
+      background: var(--surface-solid);
+      cursor: pointer;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--yellow);
+    }
+
+    .pill.online { background: var(--green-soft); color: var(--green); border-color: #bfe8cd; }
+    .pill.online .dot { background: var(--green); }
+    .pill.offline { background: var(--red-soft); color: var(--red); border-color: #f6c4c4; }
+    .pill.offline .dot { background: var(--red); }
+    .pill.waking { background: var(--yellow-soft); color: var(--yellow); border-color: #f6e09e; }
+
+    .card {
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 22px;
+      margin-bottom: 20px;
+    }
+
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 1.15rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .dropzone {
+      border: 2px dashed #b8cce4;
+      border-radius: 14px;
+      padding: 28px 16px;
+      text-align: center;
+      background: #f9fcff;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .dropzone.drag {
+      border-color: var(--blue);
+      background: var(--blue-soft);
+    }
+
+    .dropzone strong { color: var(--blue); }
+    .dropzone small { display: block; margin-top: 6px; color: var(--muted); }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-top: 14px;
+    }
+
+    input[type="password"] {
+      flex: 1 1 240px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      font-size: 0.9rem;
+      background: var(--surface-solid);
+      color: var(--text);
+    }
+
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.2s;
+    }
+
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-primary { background: var(--blue); color: #fff; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-light { background: #eef4fb; color: var(--text); border: 1px solid var(--line); }
+    .btn-danger { background: var(--red-soft); color: var(--red); border: 1px solid #f4c6c6; }
+
+    .status-box {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      display: none;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .status-box.show { display: block; }
+    .status-box.info { background: var(--blue-soft); color: #1e40af; border: 1px solid #c6dcff; }
+    .status-box.ok { background: var(--green-soft); color: #166534; border: 1px solid #bce8cb; }
+    .status-box.err { background: var(--red-soft); color: #991b1b; border: 1px solid #f5c2c2; }
+
+    .file-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .chip {
+      background: var(--blue-soft);
+      color: #1e3a8a;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 500;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 14px;
+    }
+
+    .paper-card {
+      background: var(--surface-solid);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .paper-card h3 {
+      margin: 0 0 6px;
+      font-size: 1rem;
+      line-height: 1.35;
+    }
+
+    .meta {
+      color: var(--muted);
+      font-size: 0.82rem;
+      margin-bottom: 8px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--yellow-soft);
+      color: var(--yellow);
+      border: 1px solid #f3dc97;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      margin: 0 6px 6px 0;
+    }
+
+    .badge.green { background: var(--green-soft); color: var(--green); border-color: #bfe8cd; }
+    .badge.blue { background: var(--blue-soft); color: var(--blue); border-color: #c6dcff; }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--surface-solid);
+      margin-bottom: 14px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid #eaf1f8;
+      vertical-align: top;
+    }
+
+    th {
+      background: #f1f6fc;
+      font-weight: 600;
+      color: #24364d;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    .section-block {
+      background: var(--surface-solid);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .section-block h3 {
+      margin: 0 0 8px;
+      font-size: 0.96rem;
+      text-transform: capitalize;
+      color: #1e3a5f;
+    }
+
+    ul.clean {
+      margin: 6px 0;
+      padding-left: 18px;
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    details {
+      margin-top: 10px;
+      font-size: 0.85rem;
+    }
+
+    summary {
+      cursor: pointer;
+      color: var(--blue);
+      font-weight: 600;
+    }
+
+    pre {
+      background: #f4f7fb;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px;
+      overflow-x: auto;
+      max-height: 360px;
+      font-size: 0.8rem;
+      line-height: 1.45;
+      margin: 8px 0 0;
+    }
+
+    svg.graph {
+      width: 100%;
+      max-height: 380px;
+      background: #f9fcff;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      display: block;
+    }
+
+    .hidden { display: none !important; }
+    .actions-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .muted-note { font-size: 0.84rem; color: var(--muted); margin: 4px 0 0; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <h1>ResearchLens AI</h1>
+        <p>Upload research PDFs to extract structured evidence, compare papers, spot gaps, and map relationships.</p>
+      </div>
+      <div id="apiPill" class="pill waking" title="Click to re-check API status">
+        <span class="dot"></span>
+        <span id="apiPillText">Checking API...</span>
+      </div>
+    </header>
+
+    <section class="card">
+      <h2>Upload Papers</h2>
+      <div id="dropzone" class="dropzone" role="button" tabindex="0">
+        <strong>Click to choose PDFs</strong> or drag and drop them here
+        <small>Upload 2 or more research papers (PDF) to extract &amp; compare.</small>
+        <input id="fileInput" type="file" accept=".pdf,application/pdf" multiple hidden />
+      </div>
+      <div id="fileChips" class="file-chips"></div>
+
+      <div class="controls">
+        <input id="apiKeyInput" type="password" placeholder="Optional: Gemini API key (sent only in X-Gemini-Api-Key header)" autocomplete="off" />
+        <button id="runBtn" class="btn-primary" type="button">Extract &amp; Analyze</button>
+        <button id="analyzeOnlyBtn" class="btn-light hidden" type="button">Re-run Analysis</button>
+        <button id="clearBtn" class="btn-danger" type="button">Clear</button>
+      </div>
+      <div id="statusBox" class="status-box"></div>
+    </section>
+
+    <section id="papersSection" class="card hidden">
+      <h2>
+        <span>Extracted Papers</span>
+        <button id="dlExtractBtn" class="btn-light" type="button">Download Extract JSON</button>
+      </h2>
+      <div id="papersGrid" class="grid"></div>
+      <details>
+        <summary>View Raw Extract JSON</summary>
+        <pre id="rawExtractPre"></pre>
+      </details>
+    </section>
+
+    <section id="analysisSection" class="card hidden">
+      <h2>
+        <span>Comparison, Gaps &amp; Graph</span>
+        <div class="actions-row">
+          <button id="dlAnalysisBtn" class="btn-green" type="button">Download Analysis JSON</button>
+        </div>
+      </h2>
+      <div id="analysisMeta"></div>
+      <div id="analysisBody"></div>
+      <details>
+        <summary>View Raw Analysis JSON</summary>
+        <pre id="rawAnalysisPre"></pre>
+      </details>
+    </section>
+  </div>
+
+  <script>
+    const API_BASE = "https://researchlens-ai-ec2j.onrender.com";
+
+    let selectedFiles = [];
+    let lastExtract = null;
+    let lastAnalysis = null;
+
+    const apiPill = document.getElementById("apiPill");
+    const apiPillText = document.getElementById("apiPillText");
+    const dropzone = document.getElementById("dropzone");
+    const fileInput = document.getElementById("fileInput");
+    const fileChips = document.getElementById("fileChips");
+    const apiKeyInput = document.getElementById("apiKeyInput");
+    const runBtn = document.getElementById("runBtn");
+    const analyzeOnlyBtn = document.getElementById("analyzeOnlyBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const statusBox = document.getElementById("statusBox");
+    const papersSection = document.getElementById("papersSection");
+    const papersGrid = document.getElementById("papersGrid");
+    const rawExtractPre = document.getElementById("rawExtractPre");
+    const analysisSection = document.getElementById("analysisSection");
+    const analysisMeta = document.getElementById("analysisMeta");
+    const analysisBody = document.getElementById("analysisBody");
+    const rawAnalysisPre = document.getElementById("rawAnalysisPre");
+    const dlExtractBtn = document.getElementById("dlExtractBtn");
+    const dlAnalysisBtn = document.getElementById("dlAnalysisBtn");
+
+    function esc(val) {
+      return String(val ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function setStatus(type, msg) {
+      if (!msg) {
+        statusBox.className = "status-box";
+        statusBox.textContent = "";
+        return;
+      }
+      statusBox.className = `status-box show ${type}`;
+      statusBox.textContent = msg;
+    }
+
+    function setPill(state, text) {
+      apiPill.className = `pill ${state}`;
+      apiPillText.textContent = text;
+    }
+
+    function getHeaders(extra = {}) {
+      const headers = { ...extra };
+      const key = apiKeyInput.value.trim();
+      if (key) headers["X-Gemini-Api-Key"] = key;
+      return headers;
+    }
+
+    async function checkHealth() {
+      setPill("waking", "Checking API...");
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 15000);
+      try {
+        const res = await fetch(`${API_BASE}/health`, { signal: controller.signal });
+        if (res.ok) {
+          setPill("online", "API online");
+        } else {
+          setPill("offline", `API error (${res.status})`);
+        }
+      } catch {
+        setPill("offline", "API offline — click to retry");
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    apiPill.addEventListener("click", checkHealth);
+
+    function addFiles(fileList) {
+      const incoming = Array.from(fileList || []).filter(
+        f => f.type === "application/pdf" || f.name.toLowerCase().endsWith(".pdf")
+      );
+      if (!incoming.length) {
+        setStatus("err", "Please select PDF files only.");
+        return;
+      }
+      const seen = new Set(selectedFiles.map(f => `${f.name}:${f.size}`));
+      for (const f of incoming) {
+        const id = `${f.name}:${f.size}`;
+        if (!seen.has(id)) {
+          selectedFiles.push(f);
+          seen.add(id);
+        }
+      }
+      renderFileChips();
+      setStatus("", "");
+    }
+
+    function renderFileChips() {
+      fileChips.innerHTML = selectedFiles
+        .map(f => `<span class="chip">${esc(f.name)} (${(f.size / 1024).toFixed(0)} KB)</span>`)
+        .join("");
+    }
+
+    dropzone.addEventListener("click", () => fileInput.click());
+    dropzone.addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        fileInput.click();
+      }
+    });
+    fileInput.addEventListener("change", e => addFiles(e.target.files));
+    dropzone.addEventListener("dragover", e => {
+      e.preventDefault();
+      dropzone.classList.add("drag");
+    });
+    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("drag"));
+    dropzone.addEventListener("drop", e => {
+      e.preventDefault();
+      dropzone.classList.remove("drag");
+      addFiles(e.dataTransfer.files);
+    });
+
+    async function readError(res) {
+      const txt = await res.text();
+      try {
+        const obj = JSON.parse(txt);
+        return obj.detail ? (typeof obj.detail === "string" ? obj.detail : JSON.stringify(obj.detail)) : txt;
+      } catch {
+        return txt || `HTTP ${res.status}`;
+      }
+    }
+
+    function getPapersArray(data) {
+      if (Array.isArray(data)) return data;
+      if (Array.isArray(data?.papers)) return data.papers;
+      if (Array.isArray(data?.extracted_papers)) return data.extracted_papers;
+      return [];
+    }
+
+    function renderPapers(data) {
+      const papers = getPapersArray(data);
+      const reports = Array.isArray(data?.report) ? data.report : [];
+      papersGrid.innerHTML = papers.map((p, idx) => {
+        const rep = reports[idx] || {};
+        const title = p.title || p.filename || p.file_name || p.paper_id || `Paper ${idx + 1}`;
+        const authors = Array.isArray(p.authors) ? p.authors.join(", ") : (p.authors || "");
+        const year = p.year || p.publication_year || "";
+        const evCount = p.evidence_count ?? rep.evidence_count ?? (Array.isArray(p.evidence) ? p.evidence.length : "");
+        const mode = p.extraction_mode || rep.mode || "";
+        const status = rep.status || p.status || "extracted";
+        const metaParts = [authors, year, p.pages ? `${p.pages} pages` : ""].filter(Boolean);
+        return `
+          <article class="paper-card">
+            <h3>${esc(title)}</h3>
+            <div class="meta">${esc(metaParts.join(" · ") || p.filename || p.file_name || `ID: ${p.paper_id || p.id || idx + 1}`)}</div>
+            <div>
+              <span class="badge green">${esc(status)}</span>
+              ${mode ? `<span class="badge blue">${esc(mode)}</span>` : ""}
+              ${evCount !== "" ? `<span class="badge">Evidence: ${esc(evCount)}</span>` : ""}
+            </div>
+            ${p.abstract || p.summary ? `<p class="muted-note">${esc(String(p.abstract || p.summary).slice(0, 260))}${String(p.abstract || p.summary).length > 260 ? "…" : ""}</p>` : ""}
+          </article>
+        `;
+      }).join("") || `<p class="muted-note">No paper records returned.</p>`;
+
+      rawExtractPre.textContent = JSON.stringify(data, null, 2);
+      papersSection.classList.remove("hidden");
+    }
+
+    function formatListItem(item) {
+      if (typeof item === "string") return esc(item);
+      if (item && typeof item === "object") {
+        const head = item.title || item.aspect || item.topic || item.name || item.gap || "";
+        const body = item.description || item.summary || item.reason || item.detail || item.explanation || "";
+        const ev = Array.isArray(item.evidence) ? item.evidence.join(", ") : (item.evidence || "");
+        const evIds = Array.isArray(item.evidence_ids) ? item.evidence_ids.join(", ") : "";
+        const refs = evIds || ev;
+        const text = head && body ? `<strong>${esc(head)}:</strong> ${esc(body)}` : esc(head || body || JSON.stringify(item));
+        return `${text}${refs ? ` <span class="muted-note">[${esc(refs)}]</span>` : ""}`;
+      }
+      return esc(item);
+    }
+
+    function buildSimilarityTable(matrix, paperLabels) {
+      let rows = null;
+      let labels = paperLabels || [];
+      if (Array.isArray(matrix) && matrix.length && Array.isArray(matrix[0])) {
+        rows = matrix;
+      } else if (matrix && typeof matrix === "object" && !Array.isArray(matrix)) {
+        const keys = Object.keys(matrix);
+        if (keys.length && matrix[keys[0]] && typeof matrix[keys[0]] === "object") {
+          labels = keys;
+          rows = keys.map(r => keys.map(c => matrix[r][c]));
+        }
+      }
+      if (!rows) return "";
+      const headCols = rows[0].map((_, j) => `<th>${esc(labels[j] || `P${j + 1}`)}</th>`).join("");
+      const bodyRows = rows.map((row, i) => {
+        const cells = row.map(v => {
+          const num = Number(v);
+          return `<td>${Number.isFinite(num) ? num.toFixed(3) : esc(v)}</td>`;
+        }).join("");
+        return `<tr><th>${esc(labels[i] || `P${i + 1}`)}</th>${cells}</tr>`;
+      }).join("");
+      return `
+        <div class="section-block">
+          <h3>Similarity Matrix</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Paper</th>${headCols}</tr></thead>
+              <tbody>${bodyRows}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function buildAspectsBlock(aspects) {
+      if (!aspects) return "";
+      let rowsHtml = "";
+      if (Array.isArray(aspects)) {
+        rowsHtml = aspects.map(a => {
+          const name = a.aspect || a.name || a.title || "Aspect";
+          const status = a.status || a.coverage || "";
+          const reason = a.reason || a.summary || a.description || JSON.stringify(a);
+          const ev = Array.isArray(a.evidence) ? a.evidence.join(", ") : (a.evidence || "");
+          return `<tr><td><strong>${esc(name)}</strong></td><td>${esc(status)}</td><td>${esc(reason)}</td><td>${esc(ev)}</td></tr>`;
+        }).join("");
+      } else if (typeof aspects === "object") {
+        rowsHtml = Object.entries(aspects).map(([key, val]) => {
+          if (val && typeof val === "object" && !Array.isArray(val)) {
+            const status = val.status || val.coverage || "";
+            const reason = val.reason || val.summary || val.description || JSON.stringify(val);
+            const ev = Array.isArray(val.evidence) ? val.evidence.join(", ") : (val.evidence || "");
+            return `<tr><td><strong>${esc(key)}</strong></td><td>${esc(status)}</td><td>${esc(reason)}</td><td>${esc(ev)}</td></tr>`;
+          }
+          return `<tr><td><strong>${esc(key)}</strong></td><td></td><td>${esc(typeof val === "string" ? val : JSON.stringify(val))}</td><td></td></tr>`;
+        }).join("");
+      }
+      if (!rowsHtml) return "";
+      return `
+        <div class="section-block">
+          <h3>Aspect Coverage</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Aspect</th><th>Status</th><th>Details</th><th>Evidence</th></tr></thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function buildGraphSvg(data, labels) {
+      let nodes = [];
+      let edges = [];
+      if (Array.isArray(data?.graph?.nodes) && data.graph.nodes.length) {
+        nodes = data.graph.nodes.map((n, i) => ({
+          id: String(n.id ?? i),
+          label: String(n.label || n.title || n.name || n.id || `P${i + 1}`)
+        }));
+        edges = (data.graph.edges || data.graph.links || []).map(e => ({
+          source: String(e.source ?? e.from),
+          target: String(e.target ?? e.to),
+          weight: e.weight ?? e.similarity ?? e.label ?? ""
+        }));
+      } else if (Array.isArray(data?.similarity_matrix) && data.similarity_matrix.length >= 2) {
+        const mat = data.similarity_matrix;
+        nodes = mat.map((_, i) => ({ id: String(i), label: String(labels[i] || `Paper ${i + 1}`) }));
+        for (let i = 0; i < mat.length; i++) {
+          for (let j = i + 1; j < mat[i].length; j++) {
+            const w = Number(mat[i][j]);
+            if (Number.isFinite(w)) edges.push({ source: String(i), target: String(j), weight: w.toFixed(2) });
+          }
+        }
+      }
+      if (!nodes.length) return "";
+      const W = 720, H = 360, cx = W / 2, cy = H / 2;
+      const r = nodes.length === 1 ? 0 : Math.min(130, 60 + nodes.length * 16);
+      const pos = {};
+      nodes.forEach((n, i) => {
+        const a = (2 * Math.PI * i) / nodes.length - Math.PI / 2;
+        pos[n.id] = { x: cx + r * Math.cos(a), y: cy + r * Math.sin(a) };
+      });
+      const edgeMarkup = edges.map(e => {
+        const a = pos[e.source];
+        const b = pos[e.target];
+        if (!a || !b) return "";
+        const mx = (a.x + b.x) / 2;
+        const my = (a.y + b.y) / 2;
+        return `
+          <line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#93b4dc" stroke-width="2" />
+          ${e.weight !== "" ? `<rect x="${mx - 20}" y="${my - 10}" width="40" height="20" rx="6" fill="#ffffff" stroke="#dbe6f2" />
+          <text x="${mx}" y="${my + 4}" text-anchor="middle" font-size="11" fill="#1e3a5f">${esc(e.weight)}</text>` : ""}
+        `;
+      }).join("");
+      const nodeMarkup = nodes.map(n => {
+        const p = pos[n.id];
+        const shortLabel = n.label.length > 26 ? n.label.slice(0, 24) + "…" : n.label;
+        return `
+          <g>
+            <title>${esc(n.label)}</title>
+            <circle cx="${p.x}" cy="${p.y}" r="24" fill="#e6f0ff" stroke="#2563eb" stroke-width="2.2" />
+            <text x="${p.x}" y="${p.y + 4}" text-anchor="middle" font-size="11" font-weight="600" fill="#1e3a8a">${esc(shortLabel.slice(0, 4))}</text>
+            <text x="${p.x}" y="${p.y + 42}" text-anchor="middle" font-size="12" fill="#162436">${esc(shortLabel)}</text>
+          </g>
+        `;
+      }).join("");
+      return `
+        <div class="section-block">
+          <h3>Knowledge Graph</h3>
+          <svg class="graph" viewBox="0 0 ${W} ${H}" role="img" aria-label="Paper relationship graph">
+            ${edgeMarkup}
+            ${nodeMarkup}
+          </svg>
+        </div>
+      `;
+    }
+
+    function renderAnalysis(data) {
+      const papers = getPapersArray(lastExtract);
+      const paperLabels = data.paper_ids || papers.map((p, i) => p.paper_id || p.title || p.filename || `Paper ${i + 1}`);
+
+      const badges = [
+        data.analysis_mode ? `<span class="badge blue">Mode: ${esc(data.analysis_mode)}</span>` : "",
+        data.model_used ? `<span class="badge green">Model: ${esc(data.model_used)}</span>` : "",
+        data.papers_analyzed != null ? `<span class="badge">Papers: ${esc(data.papers_analyzed)}</span>` : ""
+      ].filter(Boolean).join("");
+      analysisMeta.innerHTML = badges ? `<div style="margin-bottom:12px;">${badges}</div>` : "";
+
+      const parts = [];
+      if (data.similarity_matrix) parts.push(buildSimilarityTable(data.similarity_matrix, paperLabels));
+
+      const simList = Array.isArray(data.similarities) ? data.similarities : [];
+      if (simList.length) {
+        parts.push(`<div class="section-block"><h3>Similarities</h3><ul class="clean">${simList.map(x => `<li>${formatListItem(x)}</li>`).join("")}</ul></div>`);
+      }
+
+      const diffList = Array.isArray(data.differences) ? data.differences : [];
+      if (diffList.length) {
+        parts.push(`<div class="section-block"><h3>Differences</h3><ul class="clean">${diffList.map(x => `<li>${formatListItem(x)}</li>`).join("")}</ul></div>`);
+      }
+
+      const gapList = Array.isArray(data.gaps) ? data.gaps : [];
+      if (gapList.length) {
+        parts.push(`<div class="section-block"><h3>Research Gaps</h3><ul class="clean">${gapList.map(x => `<li>${formatListItem(x)}</li>`).join("")}</ul></div>`);
+      }
+
+      if (data.aspects) parts.push(buildAspectsBlock(data.aspects));
+
+      if (data.comparison && typeof data.comparison === "object" && !Array.isArray(data.comparison)) {
+        const compEntries = Object.entries(data.comparison).filter(([k]) => !["similarities", "differences", "gaps", "aspects"].includes(k));
+        if (compEntries.length) {
+          parts.push(compEntries.map(([k, v]) => {
+            if (Array.isArray(v)) {
+              return `<div class="section-block"><h3>${esc(k.replace(/_/g, " "))}</h3><ul class="clean">${v.map(x => `<li>${formatListItem(x)}</li>`).join("")}</ul></div>`;
+            }
+            return `<div class="section-block"><h3>${esc(k.replace(/_/g, " "))}</h3><p class="muted-note">${esc(typeof v === "string" ? v : JSON.stringify(v, null, 2))}</p></div>`;
+          }).join(""));
+        }
+      } else if (typeof data.comparison === "string") {
+        parts.push(`<div class="section-block"><h3>Comparison</h3><p class="muted-note" style="white-space:pre-wrap;">${esc(data.comparison)}</p></div>`);
+      }
+
+      const graphSvg = buildGraphSvg(data, paperLabels);
+      if (graphSvg) parts.push(graphSvg);
+
+      analysisBody.innerHTML = parts.join("") || `<p class="muted-note">Analysis completed. Expand Raw Analysis JSON below to inspect all fields.</p>`;
+      rawAnalysisPre.textContent = JSON.stringify(data, null, 2);
+      analysisSection.classList.remove("hidden");
+    }
+
+    async function runAnalyze(papers) {
+      setStatus("info", `Analyzing ${papers.length} papers...`);
+      const res = await fetch(`${API_BASE}/analyze`, {
+        method: "POST",
+        headers: getHeaders({ "Content-Type": "application/json" }),
+        body: JSON.stringify({ papers })
+      });
+      if (!res.ok) throw new Error(`/analyze failed (${res.status}): ${await readError(res)}`);
+      lastAnalysis = await res.json();
+      renderAnalysis(lastAnalysis);
+      setStatus("ok", `Done! Extracted and analyzed ${papers.length} papers.`);
+    }
+
+    runBtn.addEventListener("click", async () => {
+      if (!selectedFiles.length) {
+        setStatus("err", "Add at least 1 PDF first (2 or more for comparison & gaps).");
+        return;
+      }
+      runBtn.disabled = true;
+      analyzeOnlyBtn.disabled = true;
+      try {
+        setStatus("info", `Extracting ${selectedFiles.length} PDF(s)...`);
+        const fd = new FormData();
+        for (const f of selectedFiles) fd.append("files", f);
+        const exRes = await fetch(`${API_BASE}/extract`, {
+          method: "POST",
+          headers: getHeaders(),
+          body: fd
+        });
+        if (!exRes.ok) throw new Error(`/extract failed (${exRes.status}): ${await readError(exRes)}`);
+        lastExtract = await exRes.json();
+        renderPapers(lastExtract);
+
+        const papers = getPapersArray(lastExtract);
+        if (papers.length < 2) {
+          analyzeOnlyBtn.classList.add("hidden");
+          setStatus("ok", `Extracted ${papers.length} paper. Upload at least 2 PDFs to run comparison, gaps, and graph.`);
+          return;
+        }
+        analyzeOnlyBtn.classList.remove("hidden");
+        await runAnalyze(papers);
+      } catch (err) {
+        setStatus("err", err.message || String(err));
+      } finally {
+        runBtn.disabled = false;
+        analyzeOnlyBtn.disabled = false;
+      }
+    });
+
+    analyzeOnlyBtn.addEventListener("click", async () => {
+      const papers = getPapersArray(lastExtract);
+      if (papers.length < 2) return;
+      runBtn.disabled = true;
+      analyzeOnlyBtn.disabled = true;
+      try {
+        await runAnalyze(papers);
+      } catch (err) {
+        setStatus("err", err.message || String(err));
+      } finally {
+        runBtn.disabled = false;
+        analyzeOnlyBtn.disabled = false;
+      }
+    });
+
+    clearBtn.addEventListener("click", () => {
+      selectedFiles = [];
+      lastExtract = null;
+      lastAnalysis = null;
+      fileInput.value = "";
+      fileChips.innerHTML = "";
+      papersGrid.innerHTML = "";
+      analysisMeta.innerHTML = "";
+      analysisBody.innerHTML = "";
+      rawExtractPre.textContent = "";
+      rawAnalysisPre.textContent = "";
+      papersSection.classList.add("hidden");
+      analysisSection.classList.add("hidden");
+      analyzeOnlyBtn.classList.add("hidden");
+      setStatus("", "");
+    });
+
+    function downloadJson(obj, filename) {
+      if (!obj) return;
+      const blob = new Blob([JSON.stringify(obj, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    dlExtractBtn.addEventListener("click", () => downloadJson(lastExtract, "researchlens-extract.json"));
+    dlAnalysisBtn.addEventListener("click", () => downloadJson(lastAnalysis, "researchlens-analysis.json"));
+
+    checkHealth();
+  </script>
+</body>
+</html>
