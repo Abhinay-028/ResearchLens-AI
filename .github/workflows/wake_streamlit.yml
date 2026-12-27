@@ -1,0 +1,76 @@
+name: Keep ResearchLens AI Awake
+
+on:
+  schedule:
+    # Every 8 hours UTC (5:30 AM, 1:30 PM, 9:30 PM IST)
+    # Stays ahead of Streamlit Community Cloud's 12-hour sleep timer
+    - cron: "0 */8 * * *"
+  workflow_dispatch: # Lets you click "Run workflow" manually to test anytime
+
+permissions:
+  contents: read
+
+jobs:
+  wake-up:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Install Playwright and Chromium
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libatomic1
+          python -m pip install --upgrade pip
+          python -m pip install playwright
+          python -m playwright install chromium --with-deps
+
+      - name: Visit Streamlit app and wake if sleeping
+        env:
+          APP_URL: "https://researchlens-ai-by-abhinay.streamlit.app/"
+        run: |
+          python - <<'EOF'
+          import os
+          import re
+          import sys
+          from playwright.sync_api import sync_playwright, TimeoutError as PlaywrightTimeout
+
+          url = os.environ["APP_URL"]
+          with sync_playwright() as p:
+              browser = p.chromium.launch(headless=True)
+              page = browser.new_page()
+              try:
+                  print(f"Visiting {url} ...")
+                  page.goto(url, wait_until="domcontentloaded", timeout=60000)
+                  page.wait_for_timeout(10000)
+
+                  wake_btn = page.get_by_role(
+                      "button",
+                      name=re.compile(r"yes,\s*get this app back up", re.I),
+                  )
+
+                  if wake_btn.count() > 0 and wake_btn.first.is_visible():
+                      print("App is asleep. Clicking wake-up button...")
+                      wake_btn.first.click()
+                      try:
+                          wake_btn.first.wait_for(state="hidden", timeout=90000)
+                      except PlaywrightTimeout:
+                          print("Wake button still visible after 90s; check Streamlit logs.", file=sys.stderr)
+                          sys.exit(1)
+                      page.wait_for_timeout(10000)
+                      print("Wake-up clicked and sleep screen cleared.")
+                  else:
+                      sleep_text = page.get_by_text(re.compile(r"gone to sleep due to inactivity", re.I))
+                      if sleep_text.count() > 0 and sleep_text.first.is_visible():
+                          print("Sleep message detected, but wake button was not found.", file=sys.stderr)
+                          sys.exit(1)
+                      print("App appears awake.")
+
+                  print(f"Final page title: {page.title()}")
+              finally:
+                  browser.close()
+          EOF
